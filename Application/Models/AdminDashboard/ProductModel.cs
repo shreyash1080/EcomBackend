@@ -41,6 +41,8 @@ namespace Application.Models.AdminDashboard
 
         [Required(ErrorMessage = "User ID is required")]
         public int UserId { get; set; }
+        public string? ImageOfProduct { get; set; }
+
     }
 
     public class UpdateProductModel
@@ -52,12 +54,10 @@ namespace Application.Models.AdminDashboard
         public int? Stock { get; set; }
         public bool? IsAvailable { get; set; }
         public string? Category { get; set; }
-
         public string? SkuID { get; set; } = null!;
-
         public string? Supplier { get; set; } = null!;
-
         public decimal? Discount { get; set; } = null!;
+        public string? ImageOfProduct { get; set; }
 
     }
 
