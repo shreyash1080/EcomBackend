@@ -1,6 +1,5 @@
-﻿namespace API.GraphQl.Orders
+﻿namespace API.GraphQl.ECommerce;
+
+public class Query
 {
-    public class Query
-    {
-    }
 }

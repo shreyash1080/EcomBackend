@@ -7,15 +7,17 @@ namespace API.GraphQl.ECommerce
     {
         private readonly OrderServices _orderServices;
         private readonly UserService _userService;
-        public Mutation(OrderServices orderServices, UserService userService)// // Inject ProductService in constructor
+
+        public Mutation(OrderServices orderServices, UserService userService)
         {
             _orderServices = orderServices;
             _userService = userService;
         }
 
-        //public async Task<OrderModel> AddOrders(OrderServices orderModel, [Service] OrderServices orderService)
-        //{
-        //    return await orderService.AddOrderAsync(orderModel);
-        //}
+        // Example mutation method:
+        // public async Task<OrderModel> AddOrders(OrderModel orderModel)
+        // {
+        //     return await _orderServices.AddOrderAsync(orderModel);
+        // }
     }
 }
