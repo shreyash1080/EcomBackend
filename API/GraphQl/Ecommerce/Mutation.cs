@@ -1,7 +1,7 @@
 ﻿using Application.Services.AdminDashboard;
 using Application.Services.ECommerce.Orders;
 
-namespace API.GraphQl.Orders
+namespace API.GraphQl.ECommerce
 {
     public class Mutation
     {
