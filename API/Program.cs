@@ -1,9 +1,4 @@
-using API.GraphQl;
-using API.GraphQl.Types.InputType;
-using API.GraphQL;
-using Application.Services;
 using Application.AutoMapping;
-using Core.Interfaces;
 using Infrastructure.Migrations;
 using Infrastructure.Repositories;
 using KafkaProducer.Configuration;
@@ -13,7 +8,13 @@ using Confluent.Kafka;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text; // Add this using directive
+using System.Text;
+using API.GraphQl.AdminDashboard;
+using API.GraphQl.AdminDashboard.Types.InputType;
+using API.GraphQl.AdminDashboard.Types.OutputType;
+using Core.Interfaces.AdminDashboard;
+using Infrastructure.Repositories.AdminDashboard;
+using Application.Services.AdminDashboard; // Add this using directive
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -73,7 +74,7 @@ MigrationService.RunMigrations(connectionString);
 // Register the IProductRepository interface with a singleton lifetime.
 // - `AddSingleton` ensures only one instance of ProductRepository is created and used throughout the application's lifetime.
 // - `IProductRepository` is the abstraction, and `ProductRepository` is the implementation being registered here.
-builder.Services.AddSingleton<IProductRepository>(provider =>
+builder.Services.AddSingleton<IOrderRepository>(provider =>
     // A lambda is used to provide the dependency (ProductRepository instance).
     // The connection string is passed to the ProductRepository constructor.
     new ProductRepository(connectionString));
