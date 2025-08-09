@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Entities\Orders\" />
+    <Folder Include="Entities\ECommerce\" />
   </ItemGroup>
 
 </Project>
