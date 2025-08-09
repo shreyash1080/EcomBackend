@@ -14,8 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="AutoMapping\Orders\" />
-    <Folder Include="Models\Orders\" />
+    <Folder Include="AutoMapping\ECommerce\" />
+    <Folder Include="Models\ECommerce\" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <Folder Include="Response\AdminDashboard\" />
-    <Folder Include="Response\Orders\" />
+    <Folder Include="Response\ECommerce\" />
   </ItemGroup>
 
 </Project>
