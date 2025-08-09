@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Interfaces.Orders
+namespace Application.Interfaces.ECommerce.Orders
 {
-    internal interface IOrderServices
+    public interface IOrderServices
     {
     }
 }
