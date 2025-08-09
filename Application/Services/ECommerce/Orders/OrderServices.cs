@@ -1,4 +1,4 @@
-﻿using Application.Interfaces.Orders;
+﻿using Application.Interfaces.ECommerce.Orders;
 using AutoMapper;
 using Core.Interfaces.AdminDashboard;
 using KafkaProducer.Publisher;
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Services.Orders
+namespace Application.Services.ECommerce.Orders
 {
     public class OrderServices : IOrderServices
     {

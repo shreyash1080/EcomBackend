@@ -1,5 +1,5 @@
 ﻿using Application.Services.AdminDashboard;
-using Application.Services.Orders;
+using Application.Services.ECommerce.Orders;
 
 namespace API.GraphQl.Orders
 {

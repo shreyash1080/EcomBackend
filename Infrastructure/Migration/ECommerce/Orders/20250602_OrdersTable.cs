@@ -9,9 +9,9 @@ using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace Infrastructure.Migration.Orders
+namespace Infrastructure.Migration.ECommerce.Orders
 {
-    [FluentMigrator.Migration(20250602)]
+    [Migration(20250602)]
     public class OrdersTable : FluentMigrator.Migration
     {
         public override void Up()
