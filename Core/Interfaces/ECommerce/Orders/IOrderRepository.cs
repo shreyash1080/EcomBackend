@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Core.Interfaces.ECommerce.Orders
 {
-    internal interface IOrderRepository
+    public interface IOrderRepository
     {
     }
 }
