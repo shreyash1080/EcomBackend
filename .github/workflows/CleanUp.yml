@@ -1,26 +1,26 @@
-name: 🧹 Clean up webapp artifacts
+# name: 🧹 Clean up webapp artifacts
 
-on:
-  workflow_run:
-    workflows: ["Build and deploy .NET Core application to Web App MyAppAzureTest"]
-    types: [completed]
+# on:
+#   workflow_run:
+#     workflows: ["Build and deploy .NET Core application to Web App MyAppAzureTest"]
+#     types: [completed]
 
-permissions:
-  actions: write   # grant the GITHUB_TOKEN permission to delete artifacts
+# permissions:
+#   actions: write   #grant the GITHUB_TOKEN permission to delete artifacts
 
-jobs:
-  cleanup:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+# jobs:
+#   cleanup:
+#     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+#     runs-on: ubuntu-latest
 
-    steps:
-      - name: List artifacts
-        run: |
-          curl -H "Authorization: token ${{ secrets.TOKEN }}" \
-          https://api.github.com/repos/${{ github.repository }}/actions/artifacts
+#     steps:
+#       - name: List artifacts
+#         run: |
+#           curl -H "Authorization: token ${{ secrets.TOKEN }}" \
+#           https://api.github.com/repos/${{ github.repository }}/actions/artifacts
 
-      - name: Delete all “webapp” artifacts
-        uses: geekyeggo/delete-artifact@v1
-        with:
-          name: webapp
-          failOnError: false
+#       - name: Delete all “webapp” artifacts
+#         uses: geekyeggo/delete-artifact@v1
+#         with:
+#           name: webapp
+#           failOnError: false
