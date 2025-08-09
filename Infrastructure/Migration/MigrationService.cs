@@ -4,7 +4,8 @@ using System;
 using System.ComponentModel;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using Microsoft.Extensions.Logging;
-using Infrastructure.Migration;
+using Infrastructure.Migration.AdminDashboard;
+using Infrastructure.Migration.Orders;
 
 namespace Infrastructure.Migrations
 {
@@ -25,6 +26,7 @@ namespace Infrastructure.Migrations
                     .WithGlobalConnectionString(connectionString) // Sets the connection string
                     .ScanIn(typeof(CreateProductsTable).Assembly).For.Migrations()
                     .ScanIn(typeof(ModifyProductTable).Assembly).For.Migrations()
+                    .ScanIn(typeof(OrdersTable).Assembly).For.Migrations() // Scans for OrdersTable migration
                     ) // Scans for CreateProductsTable and related migrations
                                                                                   
                 .BuildServiceProvider(false); // Builds the service provider

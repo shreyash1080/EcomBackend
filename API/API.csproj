@@ -87,6 +87,10 @@
     <ProjectReference Include="..\KafkaProducer\KafkaProducer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="GraphQl\Orders\Types\" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
