@@ -55,10 +55,6 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
                 .Type<IntType>()
                 .Description("The ID of the user associated with the product.");
 
-            descriptor.Field(t => t.UserId)
-               .Type<IntType>()
-               .Description("The ID of the user associated with the product.");
-
         }
 
     }
