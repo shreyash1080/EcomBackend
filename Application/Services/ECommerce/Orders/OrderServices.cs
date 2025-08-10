@@ -13,14 +13,18 @@ namespace Application.Services.ECommerce.Orders
     public class OrderServices : IOrderServices
     {
 
-       // private readonly IProductRepository _repository;
+
+        private readonly IOrderRepository _repository;
+
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
 
 
-        public OrderServices(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
+
+
+        public OrderServices(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
         {
-            // _repository = repository; use order repo IProductRepository for admin add product
+            _repository = repository;
             _topicPublisher = topicPublisher;
             _mapper = mapper;
         }
