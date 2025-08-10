@@ -15,7 +15,7 @@ namespace Infrastructure.Repositories.AdminDashboard
     /// <summary>
     /// Repository class for handling database operations related to Products.
     /// </summary>
-    public class ProductRepository : IOrderRepository
+    public class ProductRepository : IProductRepository
     {
         private readonly string _connectionString;
 
@@ -45,7 +45,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                 await connection.OpenAsync();
 
                 // Define a SQL command to execute. The SQL query fetches Id, Name, and Price columns from the Products table.
-                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount FROM Products WHERE UserID = @UserId", connection);
+                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount,ImageOfProduct FROM Products WHERE UserID = @UserId", connection);
 
                 command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = userID });
 
@@ -69,6 +69,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                             SkuID = reader.IsDBNull("SkuId") ? null : reader.GetString("SkuId"), // Handle potential null values
                             Supplier = reader.IsDBNull("Supplier") ? null : reader.GetString("Supplier"), // Handle potential null values
                             Discount = reader.IsDBNull("Discount") ? 0 : reader.GetDecimal("Discount"), // Handle potential null values
+                            ImageOfProduct = reader.IsDBNull("ImageOfProduct") ? null : (byte[])reader["ImageOfProduct"], // Handle potential null values
                         });
                     }
                 }
@@ -80,65 +81,49 @@ namespace Infrastructure.Repositories.AdminDashboard
 
         public async Task<Product> AddProductAsync(Product product)
         {
-            // Create a SQL connection using the provided connection string
             using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync(); // Open the connection asynchronously
+            await connection.OpenAsync();
 
-            // Define the SQL query with OUTPUT to return the inserted row
-            using var command = new SqlCommand(
-        "INSERT INTO Products (Name, Price, CreatedAt, Description, Stock, IsAvailable, Category,SkuId,Supplier,Discount,UserID) " +
-        "OUTPUT INSERTED.Id, INSERTED.Name, INSERTED.Price, INSERTED.CreatedAt, INSERTED.Description, " +
-        "INSERTED.Stock, INSERTED.IsAvailable, INSERTED.Category, INSERTED.SkuId, " +
-        "INSERTED.Supplier, INSERTED.Discount, INSERTED.UserID " +
-        "VALUES (@Name, @Price, GETDATE(), @Description, @Stock, @IsAvailable, @Category,@SkuId,@Supplier,@Discount,@UserID)",
-        connection);
-
-            // Add parameters to the command to prevent SQL injection
-            //SqlDbType It's an enum representing SQL Server data types in C#.
-            // Add parameters to the command to prevent SQL injection
-            command.Parameters.Add(new SqlParameter("@Name", SqlDbType.NVarChar) { Value = product.Name });
-            command.Parameters.Add(new SqlParameter("@Price", SqlDbType.Decimal) { Value = product.Price });
-            command.Parameters.Add(new SqlParameter("@Description", SqlDbType.NVarChar)
+            using var command = new SqlCommand("AddProduct", connection)
             {
-                Value = (object?)product.Description ?? DBNull.Value
-            });
-            command.Parameters.Add(new SqlParameter("@Stock", SqlDbType.Int) { Value = product.Stock });
-            command.Parameters.Add(new SqlParameter("@IsAvailable", SqlDbType.Bit) { Value = product.IsAvailable });
-            command.Parameters.Add(new SqlParameter("@Category", SqlDbType.NVarChar) { Value = product.Category });
-            command.Parameters.Add(new SqlParameter("@SkuId", SqlDbType.NVarChar) { Value = product.SkuID });
-            command.Parameters.Add(new SqlParameter("@Supplier", SqlDbType.NVarChar) { Value = product.Supplier });
-            command.Parameters.Add(new SqlParameter("@Discount", SqlDbType.Decimal) { Value = product.Discount });
-            command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = product.UserId });
+                CommandType = CommandType.StoredProcedure
+            };
 
+            command.Parameters.AddWithValue("@Name", product.Name);
+            command.Parameters.AddWithValue("@Price", product.Price);
+            command.Parameters.AddWithValue("@Description", (object)product.Description ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Stock", product.Stock);
+            command.Parameters.AddWithValue("@IsAvailable", product.IsAvailable);
+            command.Parameters.AddWithValue("@Category", (object)product.Category ?? DBNull.Value);
+            command.Parameters.AddWithValue("@SkuId", (object)product.SkuID ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Supplier", (object)product.Supplier ?? DBNull.Value);
+            command.Parameters.AddWithValue("@ImageOfProduct", (object)product.ImageOfProduct ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Discount", product.Discount);
+            command.Parameters.AddWithValue("@UserID", product.UserId);
 
-
-
-            // Execute the command and read the output values
-            //Reads multiple columns returned from the OUTPUT clause
-            //Allows us to fetch Id, Name, and Price after insertion
             using var reader = await command.ExecuteReaderAsync();
 
             if (await reader.ReadAsync())
             {
-                var insertedProduct = new Product
+                return new Product
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("Id")),
                     Name = reader.GetString(reader.GetOrdinal("Name")),
                     Price = reader.GetDecimal(reader.GetOrdinal("Price")),
-                    CreatedAt = reader.IsDBNull(reader.GetOrdinal("CreatedAt")) ? null : reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
-                    Description = reader.GetString(reader.GetOrdinal("Description")),
+                    CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
+                    Description = reader.IsDBNull(reader.GetOrdinal("Description")) ? null : reader.GetString(reader.GetOrdinal("Description")),
                     Stock = reader.GetInt32(reader.GetOrdinal("Stock")),
                     IsAvailable = reader.GetBoolean(reader.GetOrdinal("IsAvailable")),
-                    Category = reader.GetString(reader.GetOrdinal("Category")),
-                    SkuID = reader.GetString(reader.GetOrdinal("SkuId")),
-                    Supplier = reader.GetString(reader.GetOrdinal("Supplier")),
+                    Category = reader.IsDBNull(reader.GetOrdinal("Category")) ? null : reader.GetString(reader.GetOrdinal("Category")),
+                    SkuID = reader.IsDBNull(reader.GetOrdinal("SkuId")) ? null : reader.GetString(reader.GetOrdinal("SkuId")),
+                    Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? null : reader.GetString(reader.GetOrdinal("Supplier")),
+                    ImageOfProduct = reader.IsDBNull(reader.GetOrdinal("ImageOfProduct")) ? null : (byte[])reader["ImageOfProduct"],
                     Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
                     UserId = reader.GetInt32(reader.GetOrdinal("UserID"))
-                }; ;
-
-                return insertedProduct;
+                };
             }
-            return null; // If no row was inserted, return null
+
+            return null;
         }
 
         public async Task<Product> DeleteProductAsync(int productId)
@@ -193,7 +178,8 @@ SET
     Category     = COALESCE(@Category,     Category),
     SkuId        = COALESCE(@SkuId,        SkuId),
     Supplier     = COALESCE(@Supplier,     Supplier),
-    Discount     = COALESCE(@Discount,     Discount)
+    Discount     = COALESCE(@Discount,     Discount),
+    ImageOfProduct = COALESCE(@ImageOfProduct, ImageOfProduct)
 OUTPUT INSERTED.*
 WHERE Id = @Id";
 
@@ -212,6 +198,7 @@ WHERE Id = @Id";
                     m.SkuID,
                     m.Supplier,
                     m.Discount,
+                    m.ImageOfProduct
                 });
             return updated;
         }

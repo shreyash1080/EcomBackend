@@ -13,12 +13,12 @@ namespace Application.Services.AdminDashboard
 {
     public class ProductService : IProductService
     {
-        private readonly IOrderRepository _repository;
+        private readonly IProductRepository _repository;
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
 
 
-        public ProductService(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
+        public ProductService(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
         {
             _repository = repository;
             _topicPublisher = topicPublisher;
@@ -35,42 +35,64 @@ namespace Application.Services.AdminDashboard
 
         public async Task<ServiceResponse<ProductModel>> AddProductServiceAsync(ProductModel productModel)
         {
-            // Map ProductInput to Product 
-            var product = _mapper.Map<Product>(productModel);
+            try
+            {
+                // Additional validation if needed
+                if (productModel.ImageOfProduct != null && productModel.ImageOfProduct.Length > 5_000_000) // 5MB limit
+                {
+                    return new ServiceResponse<ProductModel>
+                    {
+                        Success = false,
+                        Message = "Image size exceeds 5MB limit",
+                        Data = null
+                    };
+                }
 
-            // 🔹 Save product to database
-            var savedProduct = await _repository.AddProductAsync(product);
+                var product = _mapper.Map<Product>(productModel);
+
+                // 🔹 Save product to database
+                var savedProduct = await _repository.AddProductAsync(product);
 
 
-            //        bool isPublished = await _topicPublisher.TryPublishMessage(
-            //    TopicNameEnum.AddProductTopic,
-            //    savedProduct.Id,
-            //    savedProduct
-            //);
-            await _topicPublisher.TryPublishMessage(
-            TopicNameEnum.AddProductTopic,
-            savedProduct.Id,
-            product);
+                //        bool isPublished = await _topicPublisher.TryPublishMessage(
+                //    TopicNameEnum.AddProductTopic,
+                //    savedProduct.Id,
+                //    savedProduct
+                //);
+                //await _topicPublisher.TryPublishMessage(
+                //TopicNameEnum.AddProductTopic,
+                //savedProduct.Id,
+                //product);
+                //Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
 
-            var result = _mapper.Map<ProductModel>(savedProduct);
-
-            //Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
-            if (result == null)
+                if (savedProduct == null)
+                {
+                    return new ServiceResponse<ProductModel>
+                    {
+                        Data = null,
+                        Message = "Failed to insert product.",
+                        Success = false
+                    };
+                }
+                else
+                {
+                    return new ServiceResponse<ProductModel>
+                    {
+                        Data = _mapper.Map<ProductModel>(savedProduct),
+                        Message = "Product inserted successfully.",
+                        Success = true
+                    };
+                }
+            }
+            catch (Exception ex)
             {
                 return new ServiceResponse<ProductModel>
                 {
                     Data = null,
-                    Message = "Failed to insert product.",
+                    Message = $"Failed to insert product. {ex.Message}",
                     Success = false
                 };
             }
-
-            return new ServiceResponse<ProductModel>
-            {
-                Data = result,
-                Message = "Product inserted successfully.",
-                Success = true
-            };
         }
         public async Task<ServiceResponse<UpdateProductModel>> UpdateProductServiceAsync(UpdateProductModel productModel)
         {
@@ -85,6 +107,20 @@ namespace Application.Services.AdminDashboard
                         Data = null
                     };
                 }
+
+                // Additional validation if needed
+                if (productModel.ImageOfProduct != null && productModel.ImageOfProduct.Length > 5_000_000) // 5MB limit
+                {
+                    return new ServiceResponse<UpdateProductModel>
+                    {
+                        Success = false,
+                        Message = "Image size exceeds 5MB limit.",
+                        Data = null
+                    };                     
+                }
+                // Convert image if present
+                // Convert image if present
+                var product = _mapper.Map<Product>(productModel);
 
                 // Call the repository to update and get the updated product
                 var updatedProduct = await _repository.UpdateProductRepositoryAsync(_mapper.Map<Product>(productModel));
@@ -163,12 +199,5 @@ namespace Application.Services.AdminDashboard
                 };
             }
         }
-
-
-
-
-
-
-
     }
 }
