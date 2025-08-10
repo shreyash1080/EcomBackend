@@ -15,7 +15,7 @@ namespace Infrastructure.Migration.AdminDashboard
             {
                 Create.Table("ProductImages")
                     .WithColumn("Id").AsInt32().PrimaryKey().Identity()
-                    .WithColumn("ImageData").AsByte()
+                    .WithColumn("ImageData").AsBinary()
                     .WithColumn("MimeType").AsString(100).NotNullable()
                     .WithColumn("ProductId").AsInt32().NotNullable();
             }
@@ -29,6 +29,7 @@ namespace Infrastructure.Migration.AdminDashboard
         {
             if (Schema.Table("ProductImages").Exists())
             {
+                Delete.ForeignKey("FK_ProductImages_Products").OnTable("ProductImages");
                 Delete.Table("ProductImages");
             }
 
