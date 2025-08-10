@@ -49,6 +49,7 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
                 .Description("The discount applied to the product.")
                 .Type<DecimalType>();
 
+
         }
     }
 }
