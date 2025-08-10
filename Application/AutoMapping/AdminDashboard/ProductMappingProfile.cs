@@ -10,17 +10,10 @@ namespace Application.AutoMapping
         public ProductMappingProfile()
         {
             CreateMap<ProductModel, Product>();
-
-
             CreateMap<Product, ProductModel>();
-
-
             CreateMap<UpdateProductModel, Product>();
-
-
             CreateMap<Product, UpdateProductModel>();
-               
+       
         }
-
     }
 }
