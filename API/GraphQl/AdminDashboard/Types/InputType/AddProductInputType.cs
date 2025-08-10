@@ -50,14 +50,11 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
             descriptor.Field(t => t.Discount)
                 .Type<DecimalType>()
                 .Description("The discount on the product.");
-
+                
             descriptor.Field(t => t.UserId)
                 .Type<IntType>()
                 .Description("The ID of the user associated with the product.");
 
-            descriptor.Field(t => t.ImageOfProduct)
-                .Type<StringType>() // Changed from ByteArrayType
-                .Description("Image of Product (base64 string)");
         }
 
     }

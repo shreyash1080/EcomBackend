@@ -97,7 +97,6 @@ namespace Infrastructure.Repositories.AdminDashboard
             command.Parameters.AddWithValue("@Category", (object)product.Category ?? DBNull.Value);
             command.Parameters.AddWithValue("@SkuId", (object)product.SkuID ?? DBNull.Value);
             command.Parameters.AddWithValue("@Supplier", (object)product.Supplier ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ImageOfProduct", (object)product.ImageOfProduct ?? DBNull.Value);
             command.Parameters.AddWithValue("@Discount", product.Discount);
             command.Parameters.AddWithValue("@UserID", product.UserId);
 
@@ -117,7 +116,6 @@ namespace Infrastructure.Repositories.AdminDashboard
                     Category = reader.IsDBNull(reader.GetOrdinal("Category")) ? null : reader.GetString(reader.GetOrdinal("Category")),
                     SkuID = reader.IsDBNull(reader.GetOrdinal("SkuId")) ? null : reader.GetString(reader.GetOrdinal("SkuId")),
                     Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? null : reader.GetString(reader.GetOrdinal("Supplier")),
-                    ImageOfProduct = reader.IsDBNull(reader.GetOrdinal("ImageOfProduct")) ? null : (byte[])reader["ImageOfProduct"],
                     Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
                     UserId = reader.GetInt32(reader.GetOrdinal("UserID"))
                 };
@@ -197,15 +195,10 @@ WHERE Id = @Id";
                     m.Category,
                     m.SkuID,
                     m.Supplier,
-                    m.Discount,
-                    m.ImageOfProduct
+                    m.Discount
                 });
             return updated;
         }
-
-
-
-
     }
 }
 

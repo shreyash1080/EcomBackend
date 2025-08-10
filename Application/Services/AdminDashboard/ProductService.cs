@@ -37,16 +37,6 @@ namespace Application.Services.AdminDashboard
         {
             try
             {
-                // Additional validation if needed
-                if (productModel.ImageOfProduct != null && productModel.ImageOfProduct.Length > 5_000_000) // 5MB limit
-                {
-                    return new ServiceResponse<ProductModel>
-                    {
-                        Success = false,
-                        Message = "Image size exceeds 5MB limit",
-                        Data = null
-                    };
-                }
 
                 var product = _mapper.Map<Product>(productModel);
 
@@ -108,18 +98,6 @@ namespace Application.Services.AdminDashboard
                     };
                 }
 
-                // Additional validation if needed
-                if (productModel.ImageOfProduct != null && productModel.ImageOfProduct.Length > 5_000_000) // 5MB limit
-                {
-                    return new ServiceResponse<UpdateProductModel>
-                    {
-                        Success = false,
-                        Message = "Image size exceeds 5MB limit.",
-                        Data = null
-                    };                     
-                }
-                // Convert image if present
-                // Convert image if present
                 var product = _mapper.Map<Product>(productModel);
 
                 // Call the repository to update and get the updated product
