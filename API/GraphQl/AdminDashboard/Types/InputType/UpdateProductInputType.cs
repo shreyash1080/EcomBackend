@@ -49,9 +49,6 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
                 .Description("The discount applied to the product.")
                 .Type<DecimalType>();
 
-            descriptor.Field(t => t.ImageOfProduct)
-                .Type<StringType>() // Changed from ByteArrayType
-                .Description("Image of Product (base64 string)");
 
         }
     }
