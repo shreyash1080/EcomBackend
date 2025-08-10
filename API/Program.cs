@@ -93,11 +93,11 @@ builder.Services.AddHealthChecks()
     .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5))
     .AddKafka(new ProducerConfig
     {
-        BootstrapServers = "pkc-619z3.us-east1.gcp.confluent.cloud:9092",
+        BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
         SecurityProtocol = SecurityProtocol.SaslSsl,
         SaslMechanism = SaslMechanism.Plain,
-        SaslUsername = "656XTLT7FQD4EMQG",
-        SaslPassword = "oNi81vYy9QCzLLmhpc1odNH9L9nSNZeDcXrPzv8SRdQWxJYddmOa/kUV1wHjPsZL",
+        SaslUsername = builder.Configuration["Kafka:SaslUsername"],
+        SaslPassword = builder.Configuration["Kafka:SaslPassword"],
         SocketTimeoutMs = 5000,
         MessageTimeoutMs = 5000,
         RequestTimeoutMs = 5000
