@@ -14,136 +14,140 @@ using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
 using Core.Interfaces.AdminDashboard;
 using Infrastructure.Repositories.AdminDashboard;
-using Application.Services.AdminDashboard; // Add this using directive
+using Application.Services.AdminDashboard;
+using KafkaProducer.Topic;
+using System.Threading.Tasks; // <-- add this
 
-
-var builder = WebApplication.CreateBuilder(args);
-
-
-
-
-
-// Register Hot Chocolate GraphQL Server
-builder.Services.AddGraphQLServer()
-    .AddAuthorization() // Enable authorization
-    .AddQueryType<Query>() // Adds the root Query type
-    .AddMutationType<Mutation>()
-    .AddType<AddProductInputType>()// Register ProductType for GraphQL
-    .AddType<ProductType>()// Register AddProductType for GraphQL
-    .AllowIntrospection(true) // Enable this temporarily
-    .ModifyOptions(options => options.StrictValidation = false)
-     .ModifyRequestOptions(o =>
-     {
-         o.ExecutionTimeout = TimeSpan.FromMinutes(3);
-         o.IncludeExceptionDetails = true;
-     });
-
-
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
-            ClockSkew = TimeSpan.Zero // Strict expiration validation
-        };
-
-        options.Events = new JwtBearerEvents
-        {
-            OnAuthenticationFailed = context =>
-            {
-                return Task.CompletedTask;
-            }
-        };
-    });
-
-
-string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-// ✅ Run Migrations Before Registering Repositories
-MigrationService.RunMigrations(connectionString);
-
-// Register the IProductRepository interface with a singleton lifetime.
-// - `AddSingleton` ensures only one instance of ProductRepository is created and used throughout the application's lifetime.
-// - `IProductRepository` is the abstraction, and `ProductRepository` is the implementation being registered here.
-builder.Services.AddSingleton<IOrderRepository>(provider =>
-    // A lambda is used to provide the dependency (ProductRepository instance).
-    // The connection string is passed to the ProductRepository constructor.
-    new ProductRepository(connectionString));
-
-builder.Services.AddSingleton<IUserRepository>(provider => (IUserRepository)new UserRepository(connectionString));
-
-
-// Register the ProductService class with a scoped lifetime.
-// - `AddScoped` ensures a new instance of ProductService is created per HTTP request.
-// - This is ideal for services like ProductService that rely on request-specific data or processing.
-builder.Services.AddScoped<ProductService>();
-
-builder.Services.AddScoped<UserService>();
-
-
-
-
-builder.Services.Configure<KafkaConfig>(builder.Configuration.GetSection("Kafka"));
-builder.Services.AddSingleton<KafkaConfig>(sp =>
-    sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
-
-// Register Kafka Producer Dependencies
-builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
-
-
-// Add AutoMapper
-builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
-
-builder.Services.AddHealthChecks()
-    .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5))
-    .AddKafka(new ProducerConfig
-    {
-        BootstrapServers = "pkc-619z3.us-east1.gcp.confluent.cloud:9092",
-        SecurityProtocol = SecurityProtocol.SaslSsl,
-        SaslMechanism = SaslMechanism.Plain,
-        SaslUsername = "656XTLT7FQD4EMQG",
-        SaslPassword = "oNi81vYy9QCzLLmhpc1odNH9L9nSNZeDcXrPzv8SRdQWxJYddmOa/kUV1wHjPsZL",
-        SocketTimeoutMs = 5000,
-        MessageTimeoutMs = 5000,
-        RequestTimeoutMs = 5000
-    }, timeout: TimeSpan.FromSeconds(10));
-
-// Add CORS policy before building the app
-builder.Services.AddCors(options =>
+public class Program
 {
-    options.AddPolicy("AllowAll", policy =>
+    public static async Task Main(string[] args)
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
+        var builder = WebApplication.CreateBuilder(args);
 
+        try
+        {
+            // Part 1: Configure ASP.NET Core's FormOptions to handle large files
+            builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+            {
+                // The default is 128 MB, which is usually fine.
+                // You can increase it if you need to handle larger files.
+                options.MultipartBodyLengthLimit = 200 * 1024 * 1024; // e.g., 200 MB
+            });
 
-var app = builder.Build();
+            // Your existing service registrations
+            builder.Services.AddGraphQLServer()
+        .AddAuthorization()
+        .AddQueryType<Query>()
+        .AddMutationType<Mutation>()
+        .AddType<AddProductInputType>()
+        .AddType<UpdateProductInputType>() // It's good practice to register all your types
+        .AddType<ProductType>()
+        // .AllowIntrospection(true) is obsolete. Introspection is on by default in dev.
+        // To disable for production, you would call .DisableIntrospection()
+        .ModifyRequestOptions(o =>
+        {
+            o.ExecutionTimeout = TimeSpan.FromMinutes(60);
+            // Only include full exception details when in development for security
+            o.IncludeExceptionDetails = builder.Environment.IsDevelopment();
+        })
+    // This is the correct method for file uploads in modern HotChocolate
+    .AddUploadType(); // <--- THIS IS THE KEY v15+ METHOD
 
-app.UseAuthentication();
-app.UseAuthorization();
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                        ValidAudience = builder.Configuration["Jwt:Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+                        ClockSkew = TimeSpan.Zero
+                    };
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnAuthenticationFailed = context => Task.CompletedTask
+                    };
+                });
 
+            string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Enable CORS before other middleware
-app.UseCors("AllowAll");
-app.UseRouting();
-app.MapHealthChecks("/health");
+            MigrationService.RunMigrations(connectionString);
 
-// Configure the GraphQL endpoint
-app.MapGraphQL(); // Maps the endpoint at /graphql
+            builder.Services.AddSingleton<IProductRepository>(_ => new ProductRepository(connectionString));
+            builder.Services.AddSingleton<IUserRepository>(_ => new UserRepository(connectionString));
+            builder.Services.AddScoped<ProductService>();
+            builder.Services.AddScoped<UserService>();
 
-// Optional: Use HTTPS redirection for production environments
-app.UseHttpsRedirection();
+            builder.Services.Configure<KafkaConfig>(builder.Configuration.GetSection("Kafka"));
+            builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
 
-app.Run();
+            bool kafkaEnabled = false;
+            if (kafkaEnabled)
+            {
+                builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
+            }
+            else
+            {
+                builder.Services.AddSingleton<ITopicPublisher, NoOpTopicPublisher>();
+            }
+
+            builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+
+            var app = builder.Build();
+
+            //builder.Services.AddHealthChecks();
+            //app.MapHealthChecks("/health");
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.UseCors("AllowAll");
+            app.UseRouting();
+
+            app.MapGraphQL();
+
+            await app.RunAsync(); // <-- await here to catch async exceptions properly
+        }
+        catch (Exception ex)
+        {
+            // Add detailed logging
+            Console.WriteLine($"Fatal error: {ex}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+
+            // Log inner exceptions
+            var inner = ex.InnerException;
+            while (inner != null)
+            {
+                Console.WriteLine($"Inner exception: {inner.Message}");
+                Console.WriteLine($"Inner stack trace: {inner.StackTrace}");
+                inner = inner.InnerException;
+            }
+
+            throw;
+        }
+    }
+}
+
+// No-op Kafka publisher
+public class NoOpTopicPublisher : ITopicPublisher, IDisposable
+{
+    public void Dispose() { }
+    public Task PublishAsync<T>(string topic, T message) => Task.CompletedTask;
+    public Task<bool> TryPublishMessage<TKey, TMessage>(TopicNameEnum topicName, TKey key, TMessage message) =>
+        Task.FromResult(true);
+}
