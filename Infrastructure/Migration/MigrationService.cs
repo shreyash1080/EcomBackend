@@ -27,6 +27,7 @@ namespace Infrastructure.Migrations
                     .ScanIn(typeof(CreateProductsTable).Assembly).For.Migrations()
                     .ScanIn(typeof(ModifyProductTable).Assembly).For.Migrations()
                     .ScanIn(typeof(OrdersTable).Assembly).For.Migrations() // Scans for OrdersTable migration
+                    .ScanIn(typeof(CreateImageTable).Assembly).For.Migrations()
                     ) // Scans for CreateProductsTable and related migrations
                                                                                   
                 .BuildServiceProvider(false); // Builds the service provider

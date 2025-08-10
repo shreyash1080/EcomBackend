@@ -9,7 +9,7 @@ namespace Infrastructure.Migration.AdminDashboard
     [FluentMigrator.Migration(20250810)]
     public class CreateImageTable : FluentMigrator.Migration
     {
-        public override void Down()
+        public override void Up()
         {
             if (!Schema.Table("ProductImages").Exists())
             {
@@ -25,7 +25,7 @@ namespace Infrastructure.Migration.AdminDashboard
                 .ToTable("Products").PrimaryColumn("Id");
         }
 
-        public override void Up()
+        public override void Down()
         {
             if (Schema.Table("ProductImages").Exists())
             {

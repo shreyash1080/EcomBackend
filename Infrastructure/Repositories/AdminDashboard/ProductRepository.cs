@@ -45,7 +45,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                 await connection.OpenAsync();
 
                 // Define a SQL command to execute. The SQL query fetches Id, Name, and Price columns from the Products table.
-                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount FROM Products WHERE UserID = @UserId", connection);
+                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount, ProductImageId FROM Products WHERE UserID = @UserId", connection);
 
                 command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = userID });
 
@@ -69,6 +69,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                             SkuID = reader.IsDBNull("SkuId") ? null : reader.GetString("SkuId"), // Handle potential null values
                             Supplier = reader.IsDBNull("Supplier") ? null : reader.GetString("Supplier"), // Handle potential null values
                             Discount = reader.IsDBNull("Discount") ? 0 : reader.GetDecimal("Discount"), // Handle potential null values
+                            ProductImageId = reader.IsDBNull(reader.GetOrdinal("ProductImageId")) ? (int?)null : reader.GetInt32(reader.GetOrdinal("ProductImageId")),
                         });
                     }
                 }
@@ -98,6 +99,7 @@ namespace Infrastructure.Repositories.AdminDashboard
             command.Parameters.AddWithValue("@Supplier", (object)product.Supplier ?? DBNull.Value);
             command.Parameters.AddWithValue("@Discount", product.Discount);
             command.Parameters.AddWithValue("@UserID", product.UserId);
+            command.Parameters.AddWithValue("@ProductImageId", (object)product.ProductImageId ?? DBNull.Value);
 
             using var reader = await command.ExecuteReaderAsync();
 
@@ -116,7 +118,8 @@ namespace Infrastructure.Repositories.AdminDashboard
                     SkuID = reader.IsDBNull(reader.GetOrdinal("SkuId")) ? null : reader.GetString(reader.GetOrdinal("SkuId")),
                     Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? null : reader.GetString(reader.GetOrdinal("Supplier")),
                     Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
-                    UserId = reader.GetInt32(reader.GetOrdinal("UserID"))
+                    UserId = reader.GetInt32(reader.GetOrdinal("UserID")),
+                    ProductImageId = reader.IsDBNull(reader.GetOrdinal("ProductImageId")) ? (int?)null : reader.GetInt32(reader.GetOrdinal("ProductImageId")),
                 };
             }
 
@@ -164,24 +167,8 @@ namespace Infrastructure.Repositories.AdminDashboard
             using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
 
-            var sql = @"
-UPDATE Products
-SET
-    Name         = COALESCE(@Name,         Name),
-    Price        = COALESCE(@Price,        Price),
-    Description  = COALESCE(@Description,  Description),
-    Stock        = COALESCE(@Stock,        Stock),
-    IsAvailable  = COALESCE(@IsAvailable,  IsAvailable),
-    Category     = COALESCE(@Category,     Category),
-    SkuId        = COALESCE(@SkuId,        SkuId),
-    Supplier     = COALESCE(@Supplier,     Supplier),
-    Discount     = COALESCE(@Discount,     Discount),
-OUTPUT INSERTED.*
-WHERE Id = @Id";
-
-            // Dapper will bind null for any missing field and COALESCE keeps old value.
             var updated = await conn.QuerySingleOrDefaultAsync<Product>(
-                sql,
+                "UpdateProduct",
                 new
                 {
                     m.Id,
@@ -194,9 +181,12 @@ WHERE Id = @Id";
                     m.SkuID,
                     m.Supplier,
                     m.Discount
-                });
+                },
+                commandType: CommandType.StoredProcedure);
+
             return updated;
         }
+
     }
 }
 

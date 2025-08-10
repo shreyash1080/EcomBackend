@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Entities\ECommerce\" />
+    <Compile Remove="Entities\ECommerce\**" />
+    <EmbeddedResource Remove="Entities\ECommerce\**" />
+    <None Remove="Entities\ECommerce\**" />
   </ItemGroup>
 
 </Project>
