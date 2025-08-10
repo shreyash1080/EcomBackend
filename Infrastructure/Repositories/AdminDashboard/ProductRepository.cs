@@ -45,7 +45,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                 await connection.OpenAsync();
 
                 // Define a SQL command to execute. The SQL query fetches Id, Name, and Price columns from the Products table.
-                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount FROM Products WHERE UserID = @UserId", connection);
+                var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount,ImageOfProduct FROM Products WHERE UserID = @UserId", connection);
 
                 command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = userID });
 
@@ -69,6 +69,7 @@ namespace Infrastructure.Repositories.AdminDashboard
                             SkuID = reader.IsDBNull("SkuId") ? null : reader.GetString("SkuId"), // Handle potential null values
                             Supplier = reader.IsDBNull("Supplier") ? null : reader.GetString("Supplier"), // Handle potential null values
                             Discount = reader.IsDBNull("Discount") ? 0 : reader.GetDecimal("Discount"), // Handle potential null values
+                            ImageOfProduct = reader.IsDBNull("ImageOfProduct") ? null : (byte[])reader["ImageOfProduct"], // Handle potential null values
                         });
                     }
                 }
@@ -175,7 +176,8 @@ SET
     Category     = COALESCE(@Category,     Category),
     SkuId        = COALESCE(@SkuId,        SkuId),
     Supplier     = COALESCE(@Supplier,     Supplier),
-    Discount     = COALESCE(@Discount,     Discount)
+    Discount     = COALESCE(@Discount,     Discount),
+    ImageOfProduct = COALESCE(@ImageOfProduct, ImageOfProduct)
 OUTPUT INSERTED.*
 WHERE Id = @Id";
 
@@ -197,10 +199,6 @@ WHERE Id = @Id";
                 });
             return updated;
         }
-
-
-
-
     }
 }
 

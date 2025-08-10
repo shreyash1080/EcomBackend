@@ -50,6 +50,10 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
             descriptor.Field(t => t.Discount)
                 .Type<DecimalType>()
                 .Description("The discount on the product.");
+                
+            descriptor.Field(t => t.UserId)
+                .Type<IntType>()
+                .Description("The ID of the user associated with the product.");
 
         }
 

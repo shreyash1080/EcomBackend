@@ -177,14 +177,5 @@ namespace Application.Services.AdminDashboard
                 };
             }
         }
-        private async Task<byte[]?> ConvertFileToBytesAsync(IFile? file)
-{
-    if (file == null) return null;
-    
-    await using var stream = file.OpenReadStream();
-    using var memoryStream = new MemoryStream();
-    await stream.CopyToAsync(memoryStream);
-    return memoryStream.ToArray();
-}
     }
 }
