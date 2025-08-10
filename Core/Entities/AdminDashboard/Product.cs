@@ -22,5 +22,8 @@ namespace Core.Entities.AdminDashboard
         public int? UserId { get; set; } = null!;
         public int? ProductImageId { get; set; }
 
+        public virtual ICollection<ProductImage> ProductImages { get; set; }
+
+
     }
 }

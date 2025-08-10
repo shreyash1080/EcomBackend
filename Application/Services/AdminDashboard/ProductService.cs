@@ -177,5 +177,31 @@ namespace Application.Services.AdminDashboard
                 };
             }
         }
+
+        public async Task<ServiceResponse<ProductImage>> UploadProductImageServiceAsync(ProductImageModel model)
+        {
+            try
+            {
+                var productImage = _mapper.Map<ProductImage>(model);
+                var addedImage = await _repository.AddProductImageAsync(productImage);
+
+                return new ServiceResponse<ProductImage>
+                {
+                    Success = true,
+                    Message = "Product image uploaded successfully.",
+                    Data = addedImage
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ServiceResponse<ProductImage>
+                {
+                    Success = false,
+                    Message = $"Failed to upload product image: {ex.Message}",
+                    Data = null
+                };
+            }
+        }
+
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Application.Models.AdminDashboard;
 using Common.Response;
 using Core.Entities;
+using Core.Entities.AdminDashboard;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,5 +20,7 @@ namespace Application.Interfaces.AdminDashboard
 
         // Task<bool> PublishProductAsync(Product product);
         Task<ServiceResponse<UpdateProductModel>> UpdateProductServiceAsync(UpdateProductModel productModel);
+
+        Task<ServiceResponse<ProductImage>> UploadProductImageServiceAsync(ProductImageModel model);
     }
 }

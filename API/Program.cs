@@ -25,8 +25,9 @@ builder.Services.AddGraphQLServer()
     .AddMutationType<Mutation>() // Root Mutation
     .AddType<AddProductInputType>() // Register Input types
     .AddType<ProductType>() // Register Output types
-    .AllowIntrospection(true) // Enable GraphQL introspection (good for dev, remove for prod)
-    .ModifyOptions(options => options.StrictValidation = false) // Allows extra fields (for flexibility)
+    .AddType<AddProductImageInputType>()
+     .AddUploadType()
+    .AllowIntrospection(true).ModifyOptions(options => options.StrictValidation = false) // Allows extra fields (for flexibility)
     .ModifyRequestOptions(o =>
     {
         o.ExecutionTimeout = TimeSpan.FromMinutes(3); // Increase execution timeout for long queries/mutations

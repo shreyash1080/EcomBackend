@@ -187,6 +187,24 @@ namespace Infrastructure.Repositories.AdminDashboard
             return updated;
         }
 
+        public async Task<ProductImage> AddProductImageAsync(ProductImage productImage)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@ImageData", productImage.ImageData, DbType.Binary);
+            parameters.Add("@MimeType", productImage.MimeType, DbType.String);
+            parameters.Add("@ProductId", productImage.ProductId, DbType.Int32);
+            parameters.Add("@NewId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            await connection.ExecuteAsync("AddProductImage", parameters, commandType: CommandType.StoredProcedure);
+
+            productImage.Id = parameters.Get<int>("@NewId");
+            return productImage;
+        }
+
+
     }
 }
 
