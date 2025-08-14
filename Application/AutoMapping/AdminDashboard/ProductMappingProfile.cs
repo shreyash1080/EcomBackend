@@ -13,6 +13,8 @@ namespace Application.AutoMapping
             CreateMap<Product, ProductModel>();
             CreateMap<UpdateProductModel, Product>();
             CreateMap<Product, UpdateProductModel>();
+            CreateMap<ProductImage, ProductImageModel>();
+            CreateMap<ProductImageModel, ProductImage>();
        
         }
     }

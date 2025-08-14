@@ -8,7 +8,8 @@
       "applicationUrl": "http://localhost:5069",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "hotReloadEnabled": false
     },
     "GQL": {
       "commandName": "Project",
@@ -17,7 +18,8 @@
       "applicationUrl": "https://localhost:7097",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "hotReloadEnabled": false
     },
     "Azure": {
       "commandName": "Project",

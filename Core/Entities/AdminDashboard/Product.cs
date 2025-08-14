@@ -20,5 +20,10 @@ namespace Core.Entities.AdminDashboard
         public string? Supplier { get; set; } = null!;
         public decimal? Discount { get; set; }
         public int? UserId { get; set; } = null!;
+        public int? ProductImageId { get; set; }
+
+        public virtual ICollection<ProductImage> ProductImages { get; set; }
+
+
     }
 }
