@@ -117,20 +117,22 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Use Routing first
+app.UseRouting();
+
+// Then, apply the CORS policy. This is critical for preflight requests.
+app.UseCors("http://localhost:3000/");
+
+// Now, handle Authentication and Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Use CORS before routing to apply policy to all requests
-app.UseCors("AllowAll");
-
-app.UseRouting();
-
+// Map your endpoints last
 app.MapHealthChecks("/health");
-
-// Map the GraphQL endpoint (default /graphql)
 app.MapGraphQL();
 
-// HTTPS redirection (optional, recommended in production)
+// Optional: HTTPS redirection
 app.UseHttpsRedirection();
 
 app.Run();
+
