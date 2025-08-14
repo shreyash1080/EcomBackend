@@ -2,7 +2,7 @@
 using Infrastructure.Migrations;
 using Infrastructure.Repositories;
 using KafkaProducer.Configuration;
-using KafkaProducer.Publisher;
+using KafkaProducer.Publisher; // <-- ADD THIS USING STATEMENT
 using Microsoft.Extensions.Options;
 using Confluent.Kafka;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -14,24 +14,26 @@ using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
 using Core.Interfaces.AdminDashboard;
 using Infrastructure.Repositories.AdminDashboard;
-using Application.Services.AdminDashboard; // Add this using directive
+using Application.Services.AdminDashboard;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Read the feature flag from appsettings.json
+bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
+
 // Register Hot Chocolate GraphQL Server
 builder.Services.AddGraphQLServer()
-    .AddAuthorization() // Enable authorization
-    .AddQueryType<Query>() // Root Query
-    .AddMutationType<Mutation>() // Root Mutation
-    .AddType<AddProductInputType>() // Register Input types
-    .AddType<ProductType>() // Register Output types
+    .AddAuthorization()
+    .AddQueryType<Query>()
+    .AddMutationType<Mutation>()
+    .AddType<AddProductInputType>()
+    .AddType<ProductType>()
     .AddType<AddProductImageInputType>()
-     .AddUploadType()
-    .AllowIntrospection(true).ModifyOptions(options => options.StrictValidation = false) // Allows extra fields (for flexibility)
+    .AddUploadType()
     .ModifyRequestOptions(o =>
     {
-        o.ExecutionTimeout = TimeSpan.FromMinutes(3); // Increase execution timeout for long queries/mutations
-        o.IncludeExceptionDetails = true; // Helpful for debugging; disable in prod
+        o.ExecutionTimeout = TimeSpan.FromMinutes(3);
+        o.IncludeExceptionDetails = true;
     });
 
 // Configure JWT Authentication
@@ -48,51 +50,51 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
-            ClockSkew = TimeSpan.Zero // No clock skew to enforce strict expiry
-        };
-
-        options.Events = new JwtBearerEvents
-        {
-            OnAuthenticationFailed = context =>
-            {
-                // Optionally log or handle failed authentication here
-                return Task.CompletedTask;
-            }
+            ClockSkew = TimeSpan.Zero
         };
     });
 
 // Connection string from appsettings.json
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Run DB Migrations before adding services dependent on DB
+// Run DB Migrations
 MigrationService.RunMigrations(connectionString);
 
-// Register repositories as singletons since they hold DB connection strings only
-builder.Services.AddSingleton<IProductRepository>(provider =>
-    new ProductRepository(connectionString));
+// Register repositories
+builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
+builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
 
-builder.Services.AddSingleton<IUserRepository>(provider =>
-    new UserRepository(connectionString));
-
-// Register services as scoped (per request)
+// Register services unconditionally, as they will always have their dependencies met.
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<UserService>();
 
-// Kafka config registration
-builder.Services.Configure<KafkaConfig>(builder.Configuration.GetSection("Kafka"));
-builder.Services.AddSingleton<KafkaConfig>(sp =>
-    sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
+// --- THIS IS THE MODIFIED LOGIC ---
+if (useKafka)
+{
+    // If Kafka is ON, register the real services.
+    Console.WriteLine("✅ Kafka is enabled. Registering Kafka services...");
+    builder.Services.Configure<KafkaConfig>(builder.Configuration.GetSection("Kafka"));
+    builder.Services.AddSingleton<KafkaConfig>(sp =>
+        sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
+    builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
+}
+else
+{
+    // If Kafka is OFF, register the safe, dummy publisher.
+    Console.WriteLine("ℹ️ Kafka is disabled. Registering NullTopicPublisher.");
+    builder.Services.AddSingleton<ITopicPublisher, NullTopicPublisher>();
+}
 
-// Kafka Producer singleton registration
-builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
-
-// AutoMapper registration with mapping profile type
+// AutoMapper registration
 builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
 
-// Health checks for SQL Server and Kafka
-builder.Services.AddHealthChecks()
-    .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5))
-    .AddKafka(new ProducerConfig
+// Health checks for SQL Server and (conditionally) Kafka
+var healthChecksBuilder = builder.Services.AddHealthChecks()
+    .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5));
+
+if (useKafka)
+{
+    healthChecksBuilder.AddKafka(new ProducerConfig
     {
         BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
         SecurityProtocol = SecurityProtocol.SaslSsl,
@@ -103,36 +105,26 @@ builder.Services.AddHealthChecks()
         MessageTimeoutMs = 5000,
         RequestTimeoutMs = 5000
     }, timeout: TimeSpan.FromSeconds(10));
+}
 
-// CORS policy - allow all origins, headers, and methods (for dev/testing)
+// CORS policy
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
+    options.AddPolicy(name: "AllowAll",
+                      policy =>
+                      {
+                          policy.WithOrigins("http://localhost:3000")
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                      });
 });
 
 var app = builder.Build();
 
-// Use Routing first
 app.UseRouting();
-
-// Then, apply the CORS policy. This is critical for preflight requests.
-app.UseCors("http://localhost:3000/");
-
-// Now, handle Authentication and Authorization
+app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
-
-// Map your endpoints last
 app.MapHealthChecks("/health");
 app.MapGraphQL();
-
-// Optional: HTTPS redirection
-app.UseHttpsRedirection();
-
 app.Run();
-
