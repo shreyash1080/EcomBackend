@@ -93,6 +93,7 @@ else
 }
 
 // AutoMapper registration
+builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
 builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
 
 // Health checks for SQL Server and (conditionally) Kafka
