@@ -3,7 +3,7 @@ using Application.Models;
 using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce;
 using AutoMapper;
-using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 
 namespace Application.AutoMapping
 {

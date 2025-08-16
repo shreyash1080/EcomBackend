@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Core.Entities.AdminDashboard
+namespace Core.Entities.Ecommerce
 {
     public class EcomProductEntity
     {

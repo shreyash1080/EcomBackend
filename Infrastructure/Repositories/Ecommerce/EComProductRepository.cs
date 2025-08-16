@@ -1,5 +1,5 @@
-﻿using Core.Entities.AdminDashboard;
-using Core.Interfaces.AdminDashboard;
+﻿using Core.Entities.Ecommerce;
+using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using System.Collections.Generic;

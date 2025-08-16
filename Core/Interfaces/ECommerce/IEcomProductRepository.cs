@@ -1,11 +1,12 @@
 ﻿using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Core.Interfaces.AdminDashboard
+namespace Core.Interfaces.Ecommerce
 {
     public interface IEcomProductRepository
     {

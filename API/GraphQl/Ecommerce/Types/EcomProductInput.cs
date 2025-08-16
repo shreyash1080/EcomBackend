@@ -7,11 +7,7 @@ namespace API.GraphQl.Ecommerce.Types
     {
         protected override void Configure(IInputObjectTypeDescriptor<EcomProductModel> descriptor)
         {
-            descriptor.Name("AddProductImageInput");
-
-            descriptor.Field(t => t.IsAvailable)
-                .Type<NonNullType<BooleanType>>()
-                .Description("Product is avaialable");
+            descriptor.Name("EcomProductInput");
 
             descriptor.Field(t => t.Category)
                 .Type<NonNullType<StringType>>()

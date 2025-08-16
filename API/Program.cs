@@ -18,6 +18,7 @@ using Application.Services.AdminDashboard;
 using API.GraphQl.ECommerce;
 using Infrastructure.Repositories.Ecommerce;
 using Application.Services.ECommerce;
+using Core.Interfaces.Ecommerce;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -3,8 +3,8 @@ using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce;
 using AutoMapper;
 using Common.Response;
-using Core.Entities.AdminDashboard;
-using Core.Interfaces.AdminDashboard;
+using Core.Entities.Ecommerce;
+using Core.Interfaces.Ecommerce;
 using KafkaProducer.Publisher;
 using System;
 using System.Collections.Generic;
@@ -35,10 +35,10 @@ namespace Application.Services.ECommerce
 
             if (products == null || !products.Any())
             {
-                return new  ServiceResponse<List<EcomProductModel>>
+                return new ServiceResponse<List<EcomProductModel>>
                 {
-                    Data = null,
-                    Message = "Error occured",
+                    Data = new List<EcomProductModel>(),
+                    Message = "No products found for the specified category.",
                     Success = true
                 };
             }
