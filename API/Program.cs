@@ -15,6 +15,9 @@ using API.GraphQl.AdminDashboard.Types.OutputType;
 using Core.Interfaces.AdminDashboard;
 using Infrastructure.Repositories.AdminDashboard;
 using Application.Services.AdminDashboard;
+using API.GraphQl.ECommerce;
+using Infrastructure.Repositories.Ecommerce;
+using Application.Services.ECommerce;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +28,9 @@ bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
 builder.Services.AddGraphQLServer()
     .AddAuthorization()
     .AddQueryType<Query>()
+    .AddTypeExtension<QueryEcom>()
     .AddMutationType<Mutation>()
+    //.AddTypeExtension<MutationEcom>()
     .AddType<AddProductInputType>()
     .AddType<ProductType>()
     .AddType<AddProductImageInputType>()
@@ -62,10 +67,12 @@ MigrationService.RunMigrations(connectionString);
 
 // Register repositories
 builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
+builder.Services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(connectionString));
 builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
 
 // Register services unconditionally, as they will always have their dependencies met.
 builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<EcomProductService>();
 builder.Services.AddScoped<UserService>();
 
 // --- THIS IS THE MODIFIED LOGIC ---
@@ -86,7 +93,7 @@ else
 }
 
 // AutoMapper registration
-builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
+builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
 
 // Health checks for SQL Server and (conditionally) Kafka
 var healthChecksBuilder = builder.Services.AddHealthChecks()
@@ -113,9 +120,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: "AllowAll",
                       policy =>
                       {
-                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app/")
+                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app")
                                 .AllowAnyHeader()
-                                .AllowAnyMethod();
+                                .AllowAnyMethod()
+                                .AllowCredentials();
                       });
 });
 
