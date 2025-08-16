@@ -1,15 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <Compile Remove="AutoMapping\ECommerce\**" />
-    <Compile Remove="Models\ECommerce\**" />
-    <EmbeddedResource Remove="AutoMapping\ECommerce\**" />
-    <EmbeddedResource Remove="Models\ECommerce\**" />
-    <None Remove="AutoMapping\ECommerce\**" />
-    <None Remove="Models\ECommerce\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\KafkaProducer\KafkaProducer.csproj" />

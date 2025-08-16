@@ -1,0 +1,16 @@
+﻿using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Core.Interfaces.Ecommerce
+{
+    public interface IEcomProductRepository
+    {
+        Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(string category, int limit);
+    }
+
+}

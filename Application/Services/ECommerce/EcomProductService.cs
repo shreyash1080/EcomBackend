@@ -1,0 +1,59 @@
+﻿using Application.Interfaces.ECommerce;
+using Application.Models.AdminDashboard;
+using Application.Models.Ecommerce;
+using AutoMapper;
+using Common.Response;
+using Core.Entities.Ecommerce;
+using Core.Interfaces.Ecommerce;
+using KafkaProducer.Publisher;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Services.ECommerce
+{
+    public class EcomProductService : IEcomProductService
+    {
+
+        private readonly IEcomProductRepository _repository;
+        private readonly IMapper _mapper;
+
+
+        public EcomProductService(IEcomProductRepository repository, IMapper mapper)
+        {
+            _repository = repository;
+            _mapper = mapper;
+        }
+
+        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(string category, int limit)
+        {
+            var products = await _repository.GetEcomProductsAsync(
+               category,
+                limit);
+
+            if (products == null || !products.Any())
+            {
+                return new ServiceResponse<List<EcomProductModel>>
+                {
+                    Data = new List<EcomProductModel>(),
+                    Message = "No products found for the specified category.",
+                    Success = true
+                };
+            }
+
+            // Map entities → models
+            var productModels = _mapper.Map<List<EcomProductModel>>(products);
+
+            return new ServiceResponse<List<EcomProductModel>>
+            {
+                Data = productModels,
+                Message = "Products fetched successfully.",
+                Success = true
+            };
+            
+        }
+
+    }
+}

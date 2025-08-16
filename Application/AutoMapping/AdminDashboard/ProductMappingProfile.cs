@@ -1,4 +1,5 @@
 ﻿using System;
+using Application.Models;
 using Application.Models.AdminDashboard;
 using AutoMapper;
 using Core.Entities.AdminDashboard;
