@@ -11,6 +11,6 @@ namespace Application.Interfaces.ECommerce
     public interface IEcomProductService
     {
 
-        Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(string category, int limit);
+        Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit);
     }
 }

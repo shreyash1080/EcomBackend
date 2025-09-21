@@ -27,7 +27,8 @@ namespace Application.Services.ECommerce
             _mapper = mapper;
         }
 
-        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(string category, int limit)
+
+        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
         {
             var products = await _repository.GetEcomProductsAsync(
                category,

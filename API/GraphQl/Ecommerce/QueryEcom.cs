@@ -8,7 +8,7 @@ using HotChocolate;
 using HotChocolate.Authorization;
 using Microsoft.Graph.Models;
 
-namespace API.GraphQl.ECommerce // Update based on where you moved it
+namespace API.GraphQl.ECommerce 
 {
     [ExtendObjectType("Query")]
     public class QueryEcom
@@ -19,12 +19,12 @@ namespace API.GraphQl.ECommerce // Update based on where you moved it
         public QueryEcom(EcomProductService productService)// // Inject ProductService in constructor
         {
             _productService = productService;
-           // _userService = userService;Implement letter IMP
+            // _userService = userService;Implement letter IMP
         }
 
         [Authorize]
         [GraphQLName("GetEcomProductsAsync")]
-        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(string category, int limit)
+        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
     => await _productService.GetEcomProductsAsync(category, limit);
 
 
@@ -33,10 +33,6 @@ namespace API.GraphQl.ECommerce // Update based on where you moved it
         //{
         //    return await _userService.GetUserLoginServiceAsync(email, password);
         //}
-
-
-
-
 
     }
 }

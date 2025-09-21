@@ -2,6 +2,7 @@
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -18,23 +19,21 @@ namespace Infrastructure.Repositories.Ecommerce
             _connectionString = connectionString;
         }
 
-        public async Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(string category, int limit)
+        public async Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> categories, int limit)
         {
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
 
             var parameters = new DynamicParameters();
-            parameters.Add("@Category", category, DbType.String);
+            parameters.Add("@Categories", JsonConvert.SerializeObject(categories), DbType.String);
             parameters.Add("@Limit", limit, DbType.Int32);
 
             var productDictionary = new Dictionary<int, EcomProductEntity>();
 
-            // This query is correct and maps the one-to-many relationship.
             var products = await connection.QueryAsync<EcomProductEntity, EcomProductImageEntity, EcomProductEntity>(
                 "GetProductsEcom",
                 (product, productImage) =>
                 {
-                    // Ensure product and its Id are not null before processing.
                     if (product?.Id == null) return null;
 
                     if (!productDictionary.TryGetValue(product.Id.Value, out var currentProduct))
@@ -56,8 +55,8 @@ namespace Infrastructure.Repositories.Ecommerce
                 splitOn: "ProductImageId"
             );
 
-            // THE FIX IS HERE: Convert the dictionary values to a List before returning.
             return productDictionary.Values.ToList();
         }
+
     }
 }

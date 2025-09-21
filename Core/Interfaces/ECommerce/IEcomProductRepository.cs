@@ -10,7 +10,7 @@ namespace Core.Interfaces.Ecommerce
 {
     public interface IEcomProductRepository
     {
-        Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(string category, int limit);
+        Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> category, int limit);
     }
 
 }

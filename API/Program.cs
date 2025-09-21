@@ -24,6 +24,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Read the feature flag from appsettings.json
 bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
+var _kafkaConfig = builder.Configuration.GetSection("Kafka").Get<KafkaConfig>();
 
 // Register Hot Chocolate GraphQL Server
 builder.Services.AddGraphQLServer()
@@ -105,14 +106,18 @@ if (useKafka)
 {
     healthChecksBuilder.AddKafka(new ProducerConfig
     {
-        BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
-        SecurityProtocol = SecurityProtocol.SaslSsl,
-        SaslMechanism = SaslMechanism.Plain,
-        SaslUsername = builder.Configuration["Kafka:SaslUsername"],
-        SaslPassword = builder.Configuration["Kafka:SaslPassword"],
-        SocketTimeoutMs = 5000,
-        MessageTimeoutMs = 5000,
-        RequestTimeoutMs = 5000
+        //Cloud Connect
+        //BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
+        //SecurityProtocol = SecurityProtocol.SaslSsl,
+        //SaslMechanism = SaslMechanism.Plain,
+        //SaslUsername = builder.Configuration["Kafka:SaslUsername"],
+        //SaslPassword = builder.Configuration["Kafka:SaslPassword"],
+        //SocketTimeoutMs = 5000,
+        //MessageTimeoutMs = 5000,
+        //RequestTimeoutMs = 5000
+        // Connect to the local Kafka broker
+        BootstrapServers = _kafkaConfig.BootstrapServers, // This will get "localhost:9093" from your appsettings
+        ClientId = "graphql-producer"
     }, timeout: TimeSpan.FromSeconds(10));
 }
 
@@ -122,7 +127,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: "AllowAll",
                       policy =>
                       {
-                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app")
+                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app", "https://bigbazzar.netlify.app")
                                 .AllowAnyHeader()
                                 .AllowAnyMethod()
                                 .AllowCredentials();
