@@ -27,6 +27,10 @@ namespace API.GraphQl.ECommerce
         public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
     => await _productService.GetEcomProductsAsync(category, limit);
 
+        [Authorize]
+        [GraphQLName("GetEcomProductByIdAsync")]
+        public async Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId) => await _productService.GetEcomProductByIdAsync(productId);
+
 
         //[GraphQLName("GetUserLoginAsync")]
         //public async Task<string> GetUserLoginAsync(string email, string password)

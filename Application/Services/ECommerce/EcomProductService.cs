@@ -55,6 +55,26 @@ namespace Application.Services.ECommerce
             };
             
         }
-
+        public async Task<ServiceResponse<EcomProductModel>>  GetEcomProductByIdAsync(int productId)
+        {
+            var product = await _repository.GetEcomProductByIdAsync(productId);
+            if (product == null)
+            {
+                return new ServiceResponse<EcomProductModel>
+                {
+                    Data = null,
+                    Message = "Product not found.",
+                    Success = false
+                };
+            }
+            // Map entity → model
+            var productModel = _mapper.Map<EcomProductModel>(product);
+            return new ServiceResponse<EcomProductModel>
+            {
+                Data = productModel,
+                Message = "Product fetched successfully.",
+                Success = true
+            };
+        }
     }
 }

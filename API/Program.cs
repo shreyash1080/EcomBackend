@@ -127,7 +127,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: "AllowAll",
                       policy =>
                       {
-                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app", "https://bigbazzar.netlify.app")
+                          policy.WithOrigins("http://localhost:3000", "https://devdior.netlify.app", "https://bigbazzar.netlify.app", "http://localhost:3001")
                                 .AllowAnyHeader()
                                 .AllowAnyMethod()
                                 .AllowCredentials();

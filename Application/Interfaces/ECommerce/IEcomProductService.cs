@@ -1,5 +1,6 @@
 ﻿using Application.Models.Ecommerce;
 using Common.Response;
+using Core.Entities.Ecommerce;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,5 +13,6 @@ namespace Application.Interfaces.ECommerce
     {
 
         Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit);
+        Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId);
     }
 }

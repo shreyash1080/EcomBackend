@@ -1,4 +1,5 @@
-﻿using Core.Entities.AdminDashboard;
+﻿using Common.Response;
+using Core.Entities.AdminDashboard;
 using Core.Entities.Ecommerce;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,8 @@ namespace Core.Interfaces.Ecommerce
     public interface IEcomProductRepository
     {
         Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> category, int limit);
+        Task<EcomProductEntity> GetEcomProductByIdAsync(int productId);
+
     }
 
 }

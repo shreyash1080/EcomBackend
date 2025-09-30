@@ -2,6 +2,7 @@
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
+using Microsoft.Graph.Models;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Data;
@@ -17,6 +18,42 @@ namespace Infrastructure.Repositories.Ecommerce
         public EComProductRepository(string connectionString)
         {
             _connectionString = connectionString;
+        }
+
+        public async Task<EcomProductEntity> GetEcomProductByIdAsync(int productId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@productId", productId, DbType.Int32);
+            var productDict = new Dictionary<int, EcomProductEntity>();
+
+            var products = await connection.QueryAsync<EcomProductEntity, EcomProductImageEntity, EcomProductEntity>(
+                "GetProductById",
+                (p, img) =>
+                {
+                    if (!productDict.TryGetValue(p.Id.Value, out var currentProduct))
+                    {
+                        currentProduct = p;
+                        currentProduct.ProductImages = new List<EcomProductImageEntity>();
+                        productDict.Add(p.Id.Value, currentProduct);
+                    }
+
+                    if (img != null)
+                    {
+                        currentProduct.ProductImages.Add(img);
+                    }
+
+                    return currentProduct;
+                },
+                parameters,
+                commandType: CommandType.StoredProcedure,
+                splitOn: "ImageId"
+            );
+
+            return productDict.Values.FirstOrDefault();
+
         }
 
         public async Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> categories, int limit)
