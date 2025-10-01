@@ -14,6 +14,8 @@ namespace Core.Interfaces.Ecommerce
         Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> category, int limit);
         Task<EcomProductEntity> GetEcomProductByIdAsync(int productId);
 
+        Task<IEnumerable<AvailableOffers>> GetAvailableOffers(int productId);
+
     }
 
 }

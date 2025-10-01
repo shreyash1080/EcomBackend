@@ -2,12 +2,9 @@
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
-using Microsoft.Graph.Models;
 using Newtonsoft.Json;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Threading.Tasks;
+
 
 namespace Infrastructure.Repositories.Ecommerce
 {
@@ -94,6 +91,37 @@ namespace Infrastructure.Repositories.Ecommerce
 
             return productDictionary.Values.ToList();
         }
+
+        public async Task<IEnumerable<AvailableOffers>> GetAvailableOffers(int productId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+
+            try
+            {
+                await connection.OpenAsync();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@ProductId", productId, DbType.Int32);
+
+                // QueryAsync returns IEnumerable<T>, convert to List<T>
+                var offers = (await connection.QueryAsync<AvailableOffers>(
+                    "sp_GetProductPageOffers",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                )).ToList();
+
+                return offers;
+            }
+            catch (SqlException sqlEx)
+            {
+                throw new Exception("An error occurred while accessing the database.", sqlEx);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("An unexpected error occurred.", ex);
+            }
+        }
+
 
     }
 }

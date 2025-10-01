@@ -76,5 +76,26 @@ namespace Application.Services.ECommerce
                 Success = true
             };
         }
+
+        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId)
+        {
+            var offers = await _repository.GetAvailableOffers(productId);
+            if (offers == null || !offers.Any())
+            {
+                return new ServiceResponse<List<AvailableOffersModel>>
+                {
+                    Data = new List<AvailableOffersModel>(),
+                    Message = "No offers found for the specified product.",
+                    Success = true
+                };
+            }
+            var offerModels = _mapper.Map<List<AvailableOffersModel>>(offers);
+            return new ServiceResponse<List<AvailableOffersModel>>
+            {
+                Data = offerModels,
+                Message = "Offers fetched successfully.",
+                Success = true
+            };
+        }
     }
 }

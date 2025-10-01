@@ -14,5 +14,7 @@ namespace Application.Interfaces.ECommerce
 
         Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit);
         Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId);
+
+        Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId);
     }
 }
