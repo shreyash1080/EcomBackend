@@ -1,7 +1,8 @@
 ﻿using FluentMigrator;
-
+namespace Infrastructure.Migration.ECommerce
+{
     [Migration(20250928)]
-    public class CreateEcomUsersTable : Migration
+    public class CreateEcomUsersTable : FluentMigrator.Migration
     {
         public override void Up()
         {
@@ -29,3 +30,4 @@
         }
     }
 
+}
