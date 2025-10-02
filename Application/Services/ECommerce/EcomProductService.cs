@@ -3,6 +3,7 @@ using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce;
 using AutoMapper;
 using Common.Response;
+using Core.Entities.AdminDashboard;
 using Core.Entities.Ecommerce;
 using Core.Interfaces.Ecommerce;
 using KafkaProducer.Publisher;
@@ -75,6 +76,50 @@ namespace Application.Services.ECommerce
                 Message = "Product fetched successfully.",
                 Success = true
             };
+        }
+
+        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId)
+        {
+            var offers = await _repository.GetAvailableOffers(productId);
+            if (offers == null || !offers.Any())
+            {
+                return new ServiceResponse<List<AvailableOffersModel>>
+                {
+                    Data = new List<AvailableOffersModel>(),
+                    Message = "No offers found for the specified product.",
+                    Success = true
+                };
+            }
+            var offerModels = _mapper.Map<List<AvailableOffersModel>>(offers);
+            return new ServiceResponse<List<AvailableOffersModel>>
+            {
+                Data = offerModels,
+                Message = "Offers fetched successfully.",
+                Success = true
+            };
+        }
+
+        public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm)
+        {
+            var products = await _repository.SearchProductsAsync(searchTerm);
+            if (products == null)
+            {
+                return new ServiceResponse<List<SearchProductModel>>
+                {
+                    Data = null,
+                    Message = "Item Not Found",
+                    Success = false
+                };
+            }
+
+            var productModels = _mapper.Map<List<SearchProductModel>>(products);
+            return new ServiceResponse<List<SearchProductModel>>
+            {
+                Data = productModels,
+                Message = "Item Found",
+                Success = true
+            };
+
         }
     }
 }

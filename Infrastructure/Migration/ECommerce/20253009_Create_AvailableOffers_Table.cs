@@ -1,7 +1,8 @@
 ﻿using FluentMigrator;
-
+namespace Infrastructure.Migration.ECommerce
+{
     [Migration(2025093001)]
-    public class CreateAvailableOffersTable : Migration
+    public class CreateAvailableOffersTable : FluentMigrator.Migration
     {
         public override void Up()
         {
@@ -38,5 +39,6 @@
                 Delete.Table("AvailableOffers");
             }
         }
-    
+
+    }
 }

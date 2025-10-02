@@ -126,42 +126,32 @@ namespace Infrastructure.Repositories.AdminDashboard
             return null;
         }
 
-        public async Task<Product> DeleteProductAsync(int productId)
+        public async Task<Product?> DeleteProductAsync(int productId)
         {
             using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync(); // Open the connection asynchronously
+            await connection.OpenAsync();
 
-            // Define the SQL query with OUTPUT to return deleted details
-            using var command = new SqlCommand(
-                @"DELETE FROM Products 
-                 OUTPUT DELETED.Id, DELETED.Name 
-                WHERE Id = @Id",
-                connection);
+            using var command = new SqlCommand("sp_DeleteProduct", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-            // Add parameter to prevent SQL injection
-            command.Parameters.Add(new SqlParameter("@Id", SqlDbType.Int) { Value = productId });
+            command.Parameters.Add(new SqlParameter("@ProductId", SqlDbType.Int) { Value = productId });
 
             using var reader = await command.ExecuteReaderAsync();
 
             if (await reader.ReadAsync())
             {
-                // Create and populate the deleted product
-                var deletedProduct = new Product
+                return new Product
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("Id")),
                     Name = reader.GetString(reader.GetOrdinal("Name"))
                 };
-
-                // Log the deleted product
-                Console.WriteLine($"✅ Product Deleted - ID: {deletedProduct.Id}, Name: {deletedProduct.Name}");
-
-                return deletedProduct; // Return the deleted product for confirmation
             }
 
-            // Log and return null if no product was deleted
-            Console.WriteLine("❌ No Product Found to Delete.");
-            return null;
+            return null; // if no rows deleted
         }
+
         public async Task<Product> UpdateProductRepositoryAsync(Product m)
         {
             using var conn = new SqlConnection(_connectionString);
