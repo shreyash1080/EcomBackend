@@ -1,4 +1,4 @@
-﻿using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce;
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
@@ -122,6 +122,25 @@ namespace Infrastructure.Repositories.Ecommerce
             }
         }
 
+        //Search Products using SQL FTS Feature
+        public async Task<IEnumerable<SearchProduct>> SearchProductsAsync(string searchTerm)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+            var parameters = new DynamicParameters();
+            parameters.Add("@SearchTerm", searchTerm, DbType.String);
+            
+            var products = await connection.QueryAsync<SearchProduct>(
+                "sp_SearchProducts",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            if (products == null || !products.Any())
+            {
+                return Enumerable.Empty<SearchProduct>();
+            }
 
+            return products;
+        }
     }
 }

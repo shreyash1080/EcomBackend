@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Application.Models;
 using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce;
@@ -20,8 +20,8 @@ namespace Application.AutoMapping
             CreateMap<ProductImageModel, ProductImage>();
             CreateMap<AvailableOffersModel, AvailableOffers>();
             CreateMap< AvailableOffers, AvailableOffersModel>();
-
-
+            CreateMap<SearchProduct, SearchProductModel>();
+            CreateMap<SearchProductModel, SearchProduct>();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Application.Models.Ecommerce;
+using Application.Models.Ecommerce;
 using Common.Response;
 using Core.Entities.Ecommerce;
 using System;
@@ -14,7 +14,7 @@ namespace Application.Interfaces.ECommerce
 
         Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit);
         Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId);
-
         Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId);
+        Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm);
     }
 }

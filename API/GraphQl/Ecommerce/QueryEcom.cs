@@ -4,6 +4,7 @@ using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
 using Common.Response;
 using Core.Entities;
+using Core.Entities.Ecommerce;
 using HotChocolate;
 using HotChocolate.Authorization;
 using Microsoft.Graph.Models;
@@ -22,21 +23,19 @@ namespace API.GraphQl.ECommerce
             // _userService = userService;Implement letter IMP
         }
 
-        [Authorize]
         [GraphQLName("GetEcomProductsAsync")]
         public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
     => await _productService.GetEcomProductsAsync(category, limit);
 
-        [Authorize]
         [GraphQLName("GetEcomProductByIdAsync")]
         public async Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId) => await _productService.GetEcomProductByIdAsync(productId);
 
+        //[Authorize]
+        [GraphQLName("GetAvailableOffers")]
+        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId) => await _productService.GetAvailableOffers(productId);
 
-        //[GraphQLName("GetUserLoginAsync")]
-        //public async Task<string> GetUserLoginAsync(string email, string password)
-        //{
-        //    return await _userService.GetUserLoginServiceAsync(email, password);
-        //}
+        [GraphQLName("GetSearchProductAsync")]
+        public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm) => await _productService.SearchProductAsync(searchTerm);
 
         [Authorize]
         [GraphQLName("GetAvailableOffers")]
