@@ -16,6 +16,8 @@ namespace Core.Interfaces.Ecommerce
         Task<IEnumerable<AvailableOffers>> GetAvailableOffers(int productId);
         Task<IEnumerable<SearchProduct>> SearchProductsAsync(string searchTerm);
 
+        Task<IEnumerable<AvailableOffers>> GetAvailableOffers(int productId);
+
     }
 
 }

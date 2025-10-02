@@ -1,4 +1,4 @@
-﻿using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce;
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
