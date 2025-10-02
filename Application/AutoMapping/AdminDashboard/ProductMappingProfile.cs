@@ -20,8 +20,8 @@ namespace Application.AutoMapping
             CreateMap<ProductImageModel, ProductImage>();
             CreateMap<AvailableOffersModel, AvailableOffers>();
             CreateMap< AvailableOffers, AvailableOffersModel>();
-
-
+            CreateMap<SearchProduct, SearchProductModel>();
+            CreateMap<SearchProductModel, SearchProduct>();
         }
     }
 }
