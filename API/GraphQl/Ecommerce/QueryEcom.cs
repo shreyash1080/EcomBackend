@@ -37,9 +37,6 @@ namespace API.GraphQl.ECommerce
         [GraphQLName("GetSearchProductAsync")]
         public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm) => await _productService.SearchProductAsync(searchTerm);
 
-        [Authorize]
-        [GraphQLName("GetAvailableOffers")]
-        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId) => await _productService.GetAvailableOffers(productId);
 
     }
 }
