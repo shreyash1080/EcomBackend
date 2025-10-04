@@ -9,24 +9,28 @@ namespace Application.Models.Ecommerce
     public class AvailableOffersModel
     {
         public int OfferId { get; set; }
-        public string OfferName { get; set; } = string.Empty;
-        public string? OfferCode { get; set; }
-        public decimal OfferPercentage { get; set; }
-        public bool IsCommon { get; set; } = false;
-        public bool IsForCategory { get; set; } = false;
-        public int? CategoryId { get; set; }
-        public bool IsForProduct { get; set; } = false;
-        public int? ProductId { get; set; }
-        public bool IsForSupplier { get; set; } = false;
-        public int? SupplierId { get; set; }
-        public bool IsCardOffer { get; set; } = false;
-        public string? CardName { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime? EndDate { get; set; }
-        public decimal? MinPurchaseAmount { get; set; }
+        public string OfferName { get; set; }
+        public string? OfferDescription { get; set; }
+        public string DiscountType { get; set; }
+        public decimal DiscountValue { get; set; }
         public decimal? MaxDiscountAmount { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public decimal? MinPurchaseValue { get; set; }
+        public int? MinPurchaseQuantity { get; set; }
+        public string? OfferCode { get; set; }
+        public bool IsForAllProducts { get; set; }
+        public bool IsForCategory { get; set; }
+
+        // MAJOR CHANGE: Replaced CategoryId with CategoryName
         public string? CategoryName { get; set; }
+
+        public bool IsForProduct { get; set; }
+        public int? ProductId { get; set; }
+        public bool IsForBankCard { get; set; }
+        public string? BankName { get; set; }
+        public string? CardType { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 }
