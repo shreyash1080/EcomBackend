@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.AdminDashboard;
+using Application.Models;
 using Application.Models.AdminDashboard;
 using AutoMapper;
 using Common.Response;
@@ -44,16 +45,16 @@ namespace Application.Services.AdminDashboard
                 var savedProduct = await _repository.AddProductAsync(product);
 
 
-                //        bool isPublished = await _topicPublisher.TryPublishMessage(
-                //    TopicNameEnum.AddProductTopic,
-                //    savedProduct.Id,
-                //    savedProduct
-                //);
-                //await _topicPublisher.TryPublishMessage(
-                //TopicNameEnum.AddProductTopic,
-                //savedProduct.Id,
-                //product);
-                //Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
+                       bool isPublished = await _topicPublisher.TryPublishMessage(
+                    TopicNameEnum.AddProductTopic,
+                    savedProduct.Id,
+                    savedProduct
+                );
+                await _topicPublisher.TryPublishMessage(
+                TopicNameEnum.AddProductTopic,
+                savedProduct.Id,
+                product);
+                Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
 
                 if (savedProduct == null)
                 {

@@ -9,7 +9,7 @@ namespace KafkaProducer
 
         public KafkaMessageProducer(string bootstrapServers, string topic)
         {
-            _bootstrapServers = bootstrapServers;// _bootstrapServers - It is the Kafka broker address (localhost:9092 in local setups).
+            _bootstrapServers = bootstrapServers;// _bootstrapServers - It is the Kafka broker address (localhost:9093 in local setups).
             _topic = topic;
         }
 

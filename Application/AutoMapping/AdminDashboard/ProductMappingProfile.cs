@@ -1,7 +1,10 @@
-﻿using System;
+using System;
+using Application.Models;
 using Application.Models.AdminDashboard;
+using Application.Models.Ecommerce;
 using AutoMapper;
 using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 
 namespace Application.AutoMapping
 {
@@ -15,7 +18,10 @@ namespace Application.AutoMapping
             CreateMap<Product, UpdateProductModel>();
             CreateMap<ProductImage, ProductImageModel>();
             CreateMap<ProductImageModel, ProductImage>();
-       
+            CreateMap<AvailableOffersModel, AvailableOffers>();
+            CreateMap< AvailableOffers, AvailableOffersModel>();
+            CreateMap<SearchProduct, SearchProductModel>();
+            CreateMap<SearchProductModel, SearchProduct>();
         }
     }
 }

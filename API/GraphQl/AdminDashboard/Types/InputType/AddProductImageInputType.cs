@@ -1,5 +1,5 @@
-﻿using API.GraphQl.AdminDashboard.Types;
-using Application.Models.AdminDashboard;
+using API.GraphQl.AdminDashboard.Types;
+using Application.Models;
 using HotChocolate.Types;
 
 namespace API.GraphQl.AdminDashboard.Types.InputType
