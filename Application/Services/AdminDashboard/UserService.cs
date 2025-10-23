@@ -1,16 +1,6 @@
-﻿using Core.Entities;
-using Microsoft.Extensions.Logging;
-using Microsoft.Graph.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Microsoft.Extensions.Logging;
 using System.Net.Mail;
-using System.Security.Authentication;
 using System.Text;
-using System.Threading.Tasks;
-using BCrypt.Net;
-using Common.Response;
-using Avro.Generic;
 using System.Security.Claims;
 using Microsoft.Extensions.Configuration;
 using System.IdentityModel.Tokens.Jwt;
@@ -35,7 +25,6 @@ namespace Application.Services.AdminDashboard
             this.configuration = configuration;
         }
 
-        // In UserService.cs
         public async Task<string> GetUserLoginServiceAsync(string email, string password)
         {
             ValidateCredentials(email, password);
@@ -64,7 +53,7 @@ namespace Application.Services.AdminDashboard
                     issuer: configuration["Jwt:Issuer"],
                     audience: configuration["Jwt:Audience"],
                     claims: claims,
-                    expires: DateTime.UtcNow.AddMinutes(30),
+                    expires: DateTime.UtcNow.AddMinutes(900),
                     signingCredentials: signIn
                 );
 

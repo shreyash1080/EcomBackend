@@ -1,24 +1,27 @@
-﻿using Application.AutoMapping;
-using Infrastructure.Migrations;
-using Infrastructure.Repositories;
-using KafkaProducer.Configuration;
-using KafkaProducer.Publisher; // <-- ADD THIS USING STATEMENT
-using Microsoft.Extensions.Options;
-using Confluent.Kafka;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using API.GraphQl.AdminDashboard;
+﻿using API.GraphQl.AdminDashboard;
 using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
-using Core.Interfaces.AdminDashboard;
-using Infrastructure.Repositories.AdminDashboard;
-using Application.Services.AdminDashboard;
 using API.GraphQl.ECommerce;
-using Infrastructure.Repositories.Ecommerce;
+using Application.AutoMapping;
+using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
+using Confluent.Kafka;
+using Core.Interfaces.AdminDashboard;
+using Core.Interfaces.EcomAdmin;
 using Core.Interfaces.Ecommerce;
+using Infrastructure.Migrations;
+using Infrastructure.Repositories;
+using Infrastructure.Repositories.AdminDashboard;
+using Infrastructure.Repositories.EcomAdminRepository;
+using Infrastructure.Repositories.Ecommerce;
+using KafkaProducer.Configuration;
+using KafkaProducer.Publisher;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using System.Runtime.CompilerServices;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +34,7 @@ builder.Services.AddGraphQLServer()
     .AddAuthorization()
     .AddQueryType<Query>()
     .AddTypeExtension<QueryEcom>()
+    .AddTypeExtension<QueryEcomAdmin>()
     .AddMutationType<Mutation>()
     //.AddTypeExtension<MutationEcom>()
     .AddType<AddProductInputType>()
@@ -63,6 +67,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 // Connection string from appsettings.json
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+string ecomAdminConnectionString = builder.Configuration.GetConnectionString("EcomAdminDbConnection");
 
 // Run DB Migrations
 MigrationService.RunMigrations(connectionString);
@@ -71,10 +76,13 @@ MigrationService.RunMigrations(connectionString);
 builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
 builder.Services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(connectionString));
 builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
+builder.Services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConnectionString));
+
 
 // Register services unconditionally, as they will always have their dependencies met.
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<EcomProductService>();
+builder.Services.AddScoped<EcomAdminService>();
 builder.Services.AddScoped<UserService>();
 
 // --- THIS IS THE MODIFIED LOGIC ---
@@ -97,6 +105,7 @@ else
 // AutoMapper registration
 builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
 builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
+builder.Services.AddAutoMapper(typeof(EcomAdminMappingProfile));
 
 // Health checks for SQL Server and (conditionally) Kafka
 var healthChecksBuilder = builder.Services.AddHealthChecks()
