@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Core.Ecommerce.Data.OrdersDb;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 
-namespace Core.Interfaces.ECommerce.Orders
+
+namespace Core.Interfaces.Ecommerce.Orders
 {
     public interface IOrderRepository
     {
+
+        //Task<VwOrderSummary> GetOrderSummaryAsync(long orderId);
+
+ 
+        //Task<IEnumerable<VwOrderSummary>> GetOrdersForCustomerAsync(long customerId);
+
+    
+        Task<Order> CreateOrderAsync(Order newOrder);
+
+        Task<bool> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);
     }
 }

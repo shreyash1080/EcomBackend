@@ -1,50 +1,27 @@
-﻿using Microsoft.Data.SqlClient; // Required for SQL operations (modern replacement for System.Data.SqlClient)
-using System.Collections.Generic; // For using generic collections like List<T>
-using System.Threading.Tasks; // For asynchronous programming
-using Application.Models;
+﻿using Microsoft.Data.SqlClient;
 using System.Data;
-using Microsoft.Extensions.Logging;
-using Common.Response;
 using Dapper;
-using System;
 using Core.Entities.AdminDashboard;
 using Core.Interfaces.AdminDashboard;
 
 namespace Infrastructure.Repositories.AdminDashboard
 {
-    /// <summary>
-    /// Repository class for handling database operations related to Products.
-    /// </summary>
     public class ProductRepository : IProductRepository
     {
         private readonly string _connectionString;
-
-
-        /// <summary>
-        /// Constructor to initialize the repository with a database connection string.
-        /// </summary>
-        /// <param name="connectionString">Database connection string.</param>
         public ProductRepository(string connectionString)
         {
-            _connectionString = connectionString; // Connection string provided by the application.
+            _connectionString = connectionString;
         }
-
-        /// <summary>
-        /// Asynchronously retrieves a list of products from the database.
-        /// </summary>
-        /// <returns>List of Product objects.</returns>
         public async Task<List<Product>> GetProductsAsync(int userID)
         {
-            var products = new List<Product>(); // Collection to store retrieved products.
+            var products = new List<Product>(); 
 
-            // Using statement ensures that the connection is properly disposed of after use.
             using (var connection = new SqlConnection(_connectionString))
             {
-                // OpenAsync is used instead of Open to prevent blocking the thread.
-                // It allows the application to handle other tasks while waiting for the database connection to open.
+              
                 await connection.OpenAsync();
 
-                // Define a SQL command to execute. The SQL query fetches Id, Name, and Price columns from the Products table.
                 var command = new SqlCommand("SELECT Id,Name,CreatedAt,Description,Stock,IsAvailable, Category,Price,SkuId,Supplier,Discount, ProductImageId FROM Products WHERE UserID = @UserId", connection);
 
                 command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = userID });
@@ -52,30 +29,26 @@ namespace Infrastructure.Repositories.AdminDashboard
                 // ExecuteReaderAsync runs the query and provides a reader for streaming rows from the database.
                 using (var reader = await command.ExecuteReaderAsync())
                 {
-                    // Read each row asynchronously until no rows remain.
                     while (await reader.ReadAsync())
                     {
-                        // Add each row's data to the products list by mapping the columns to a Product object.
                         products.Add(new Product
                         {
-                            Id = reader.GetInt32("Id"), // Get the value of the first column (Id) as an integer.
-                            Name = reader.GetString("Name"), // Get the value of the second column (Name) as a string.
-                            Price = reader.IsDBNull("Price") ? 0 : reader.GetDecimal("Price"), // Handle potential null values
-                            CreatedAt = reader.IsDBNull("CreatedAt") ? null : reader.GetDateTime("CreatedAt"), // Handle potential null values
-                            Description = reader.IsDBNull("Description") ? null : reader.GetString("Description"), // Handle potential null values
-                            Stock = reader.IsDBNull("Stock") ? 0 : reader.GetInt32("Stock"), // Handle potential null values
-                            IsAvailable = reader.IsDBNull("IsAvailable") ? false : reader.GetBoolean("IsAvailable"), // Handle potential null values
-                            Category = reader.IsDBNull("Category") ? null : reader.GetString("Category"), // Handle potential null values
-                            SkuID = reader.IsDBNull("SkuId") ? null : reader.GetString("SkuId"), // Handle potential null values
-                            Supplier = reader.IsDBNull("Supplier") ? null : reader.GetString("Supplier"), // Handle potential null values
-                            Discount = reader.IsDBNull("Discount") ? 0 : reader.GetDecimal("Discount"), // Handle potential null values
+                            Id = reader.GetInt32("Id"), 
+                            Name = reader.GetString("Name"),
+                            Price = reader.IsDBNull("Price") ? 0 : reader.GetDecimal("Price"), 
+                            CreatedAt = reader.IsDBNull("CreatedAt") ? null : reader.GetDateTime("CreatedAt"), 
+                            Description = reader.IsDBNull("Description") ? null : reader.GetString("Description"),
+                            Stock = reader.IsDBNull("Stock") ? 0 : reader.GetInt32("Stock"),
+                            IsAvailable = reader.IsDBNull("IsAvailable") ? false : reader.GetBoolean("IsAvailable"), 
+                            Category = reader.IsDBNull("Category") ? null : reader.GetString("Category"), 
+                            SkuID = reader.IsDBNull("SkuId") ? null : reader.GetString("SkuId"), 
+                            Supplier = reader.IsDBNull("Supplier") ? null : reader.GetString("Supplier"), 
+                            Discount = reader.IsDBNull("Discount") ? 0 : reader.GetDecimal("Discount"), 
                             ProductImageId = reader.IsDBNull(reader.GetOrdinal("ProductImageId")) ? (int?)null : reader.GetInt32(reader.GetOrdinal("ProductImageId")),
                         });
                     }
                 }
             }
-
-            // Return the list of products to the caller.
             return products;
         }
 

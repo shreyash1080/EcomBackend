@@ -13,8 +13,6 @@ namespace API.GraphQl.Ecommerce.Types
                 .Type<NonNullType<StringType>>()
                 .Description("Catogory Of image");
 
-            // ImageData is binary and typically passed as IFile, so usually not part of input type fields.
-            // But if you want to include it as Base64 string or something else, you could add a field here.
         }
     }
 }
