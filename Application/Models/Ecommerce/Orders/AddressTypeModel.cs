@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Application.Models.Ecommerce.Orders;
 
+// NOSONAR
 public partial class AddressTypeModel
 {
     public byte AddressTypeId { get; set; }

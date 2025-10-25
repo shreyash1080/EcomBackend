@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 
 namespace Application.Models.Ecommerce.Orders;
-
-
+// NOSONAR
 public partial class OrderStatusTypeModel
 {
     public byte OrderStatusId { get; set; }

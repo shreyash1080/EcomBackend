@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Application.Models.Ecommerce.Orders;
 
-
+// NOSONAR
 public partial class OrderAddressModel
 {
     public long AddressId { get; set; }

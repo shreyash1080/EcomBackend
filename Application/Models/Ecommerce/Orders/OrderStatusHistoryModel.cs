@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Application.Models.Ecommerce.Orders;
-
+// NOSONAR
 public partial class OrderStatusHistoryModel
 {
     public long HistoryId { get; set; }

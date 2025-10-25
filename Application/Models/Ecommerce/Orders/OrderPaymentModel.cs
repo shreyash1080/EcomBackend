@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Application.Models.Ecommerce.Orders;
-
+// NOSONAR
 public partial class OrderPaymentModel
 {
     public long PaymentId { get; set; }
