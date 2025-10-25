@@ -97,8 +97,9 @@ builder.Services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRep
 builder.Services.AddScoped<IOrderRepository>(provider =>
 {
     var dbContext = provider.GetRequiredService<OrdersDbContext>();
-    return new EComOrderRepository(orderDbconnectionString, dbContext);
+    return new EComOrderRepository( dbContext);
 });
+
 
 
 // Register services unconditionally, as they will always have their dependencies met.

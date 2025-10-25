@@ -7,12 +7,10 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
 {
     public class EComOrderRepository : IOrderRepository
     {
-        private readonly string _connectionString;
         private readonly OrdersDbContext _ordersDbContext;
 
-        public EComOrderRepository(string connectionString, OrdersDbContext ordersDbContext)
+        public EComOrderRepository(OrdersDbContext ordersDbContext)
         {
-            _connectionString = connectionString;
             _ordersDbContext = ordersDbContext;
         }
 
