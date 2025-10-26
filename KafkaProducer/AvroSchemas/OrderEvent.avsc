@@ -1,47 +1,102 @@
 ﻿{
   "type": "record",
-  "name": "OrderValue",
-  "namespace": "KafkaProducer.AvroSchemas",
+  "namespace": "KafkaProducer.Avro.Generated",
+  "name": "OrderEvent",
   "fields": [
     {
-      "name": "UserId",
-      "type": "int"
+      "name": "OrderId",
+      "type": "long"
     },
     {
-      "name": "OrderTotal",
+      "name": "CustomerId",
+      "type": "long"
+    },
+    {
+      "name": "OrderDate",
+      "type": "string"
+    }, // use string for DateTime
+    {
+      "name": "GrandTotal",
       "type": "double"
-    },
-    {
-      "name": "Status",
-      "type": "string"
-    },
-    {
-      "name": "CreatedAt",
-      "type": "string"
-    },
+    }, // use double for decimal
     {
       "name": "Items",
       "type": {
         "type": "array",
         "items": {
           "type": "record",
-          "name": "OrderItem",
+          "name": "OrderItemDetail",
           "fields": [
             {
               "name": "ProductId",
-              "type": "int"
+              "type": "long"
             },
             {
               "name": "Quantity",
               "type": "int"
             },
             {
-              "name": "Price",
+              "name": "UnitPrice",
               "type": "double"
             }
           ]
         }
-      }
+      },
+      "default": []
+    },
+    {
+      "name": "ShippingAddress",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "ShippingAddressInfo",
+          "fields": [
+            {
+              "name": "FirstName",
+              "type": "string"
+            },
+            {
+              "name": "LastName",
+              "type": "string"
+            },
+            {
+              "name": "Email",
+              "type": "string"
+            },
+            {
+              "name": "Phone",
+              "type": "string"
+            },
+            {
+              "name": "AddressLine1",
+              "type": "string"
+            },
+            {
+              "name": "AddressLine2",
+              "type": [ "null", "string" ],
+              "default": null
+            },
+            {
+              "name": "City",
+              "type": "string"
+            },
+            {
+              "name": "State",
+              "type": "string"
+            },
+            {
+              "name": "PostalCode",
+              "type": "string"
+            },
+            {
+              "name": "Country",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "default": null
     }
   ]
 }

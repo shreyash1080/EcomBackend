@@ -11,6 +11,7 @@ namespace KafkaProducer.Configuration
     {
         public string BootstrapServers { get; set; } = string.Empty;
         public string Topic { get; set; } = string.Empty;
+        public string SchemaRegistryUrl { get; set; } = string.Empty;
         public ProducerConfigSettings Producer { get; set; } = new();
         public ConsumerConfigSettings Consumer { get; set; } = new();
     }
@@ -32,14 +33,9 @@ namespace KafkaProducer.Configuration
 
     public class ConsumerConfigSettings
     {
-        public string GroupId { get; set; } = string.Empty;
+        public string GroupId { get; set; } = "order-processor-group";
         public string AutoOffsetReset { get; set; } = "Earliest";
+
+        public bool EnableAutoCommit { get; set; } = false;
     }
 }
-
-
-//provides strongly typed access to Kafka settings.
-
-//Avoids hardcoding values in producer/consumer logic.
-
-//Ensures easier maintainability.

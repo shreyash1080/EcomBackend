@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
+// NOSONAR
 public partial class PaymentStatusType
 {
     public byte PaymentStatusId { get; set; }

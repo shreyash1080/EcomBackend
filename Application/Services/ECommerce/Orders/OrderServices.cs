@@ -4,9 +4,13 @@ using AutoMapper;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce.Orders;
-using KafkaProducer.Models;
+using  KafkaProducer.Avro.Generated;
 using KafkaProducer.Publisher;
 using KafkaProducer.Topic;
+using Microsoft.Extensions.Logging;
+using KafkaProducer.Avro.Generated;
+using KafkaProducer.AvroSchemas;
+
 
 
 namespace Application.Services.ECommerce.Orders
@@ -18,44 +22,40 @@ namespace Application.Services.ECommerce.Orders
         private readonly IOrderRepository _repository;
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
+        private readonly ILogger<OrderServices> _logger;
 
 
 
 
-        public OrderServices(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
+        public OrderServices(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper, ILogger<OrderServices> logger)
         {
             _repository = repository;
             _topicPublisher = topicPublisher;
             _mapper = mapper;
+            _logger = logger;
         }
         public async Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel newOrderModel)
         {
             try
             {
                 var orderEntity = _mapper.Map<Order>(newOrderModel);
-                orderEntity.OrderDate = DateTime.UtcNow;
-                orderEntity.OrderStatusId = 1;
-                orderEntity.PaymentStatusId = 1;
+                orderEntity.TrackingNumber = Guid.NewGuid().ToString();
 
-
+                orderEntity.OrderStatusId = 1;//Pending
+                orderEntity.PaymentStatusId = 1;//Pending will fix this later when payment gateway is integrated
+                orderEntity.PaymentMethodId = 1;//Credit Card will fix this later when payment gateway is integrated
                 var createdEntity = await _repository.CreateOrderAsync(orderEntity);
                
                 var resultModel = _mapper.Map<OrderModel>(createdEntity);
-                resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };
-                resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };
-                //Above are temporary assignments until we fetch from DB with joins.
-
-                // --- Prepare Kafka Message using AutoMapper --- ✨
-                var messageKey = new OrderKey(createdEntity.OrderId);
-                // Use AutoMapper to map the saved entity to the Kafka event DTO
+                resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };         //Dev
+                resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };  //For Dev
+                var messageKey =createdEntity.OrderId;
                 var messageValue = _mapper.Map<OrderEvent>(createdEntity);
 
                 bool isPublished = await _topicPublisher.TryPublishMessage(TopicNameEnum.CreateOrderTopic,
                                                                             messageKey,
                                                                             messageValue);
-
-                Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
-
+                _logger.LogInformation(isPublished ? "✅ Published" : "❌ Failed");
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,

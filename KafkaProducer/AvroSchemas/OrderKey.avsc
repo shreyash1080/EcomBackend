@@ -1,8 +1,11 @@
 ﻿{
   "type": "record",
   "name": "OrderKey",
-  "namespace": "KafkaProducer.AvroSchemas",
+  "namespace": "KafkaProducer.AvroSchemas", 
   "fields": [
-    { "name": "OrderId", "type": "int" }
+    {
+      "name": "OrderId",
+      "type": "long"
+    } 
   ]
 }

@@ -4,7 +4,7 @@ using Core.Ecommerce.Data.OrdersDb;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
-
+// NOSONAR
 public partial class OrdersDbContext : DbContext
 {
     public OrdersDbContext()

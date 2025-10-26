@@ -2,6 +2,7 @@
 using Core.Entities.Ecommerce.Data.OrdersDb;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
+// NOSONAR
 public partial class OrderStatusType
 {
     public byte OrderStatusId { get; set; }

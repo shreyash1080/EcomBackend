@@ -1,4 +1,5 @@
-﻿using API.GraphQl.AdminDashboard;
+﻿using API.BackgroundServices;
+using API.GraphQl.AdminDashboard;
 using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
 using API.GraphQl.Ecommerce.Orders.Types;
@@ -11,25 +12,27 @@ using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
 using Application.Services.ECommerce.Orders;
 using Confluent.Kafka;
+using Confluent.SchemaRegistry;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.AdminDashboard;
 using Core.Interfaces.EcomAdmin;
 using Core.Interfaces.Ecommerce;
 using Core.Interfaces.Ecommerce.Orders;
 using Infrastructure.Migrations;
-using Infrastructure.Repositories;
 using Infrastructure.Repositories.AdminDashboard;
 using Infrastructure.Repositories.EcomAdminRepository;
 using Infrastructure.Repositories.Ecommerce;
 using Infrastructure.Repositories.Ecommerce.Orders;
+using KafkaProducer.Avro.Generated;
 using KafkaProducer.Configuration;
+using KafkaProducer.Configuration;
+using KafkaProducer.Consumer;
 using KafkaProducer.Publisher;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -109,7 +112,7 @@ builder.Services.AddScoped<EcomAdminService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<OrderServices>();
 
-// --- THIS IS THE MODIFIED LOGIC ---
+
 if (useKafka)
 {
     // If Kafka is ON, register the real services.
@@ -118,6 +121,22 @@ if (useKafka)
     builder.Services.AddSingleton<KafkaConfig>(sp =>
         sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
     builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
+
+    //Consumer
+    builder.Services.AddSingleton<ISchemaRegistryClient>(sp =>
+    {
+        var config = sp.GetRequiredService<KafkaConfig>();
+        var schemaRegistryConfig = new Confluent.SchemaRegistry.SchemaRegistryConfig
+        {
+            Url = config.SchemaRegistryUrl,
+
+        };
+        // Use the cached client for performance
+        return new CachedSchemaRegistryClient(schemaRegistryConfig);
+
+    });
+    builder.Services.AddSingleton<IKafkaConsumerFactory<string, OrderEvent>, KafkaConsumerFactory>();
+    builder.Services.AddHostedService<OrderConsumerService>();
 }
 else
 {
