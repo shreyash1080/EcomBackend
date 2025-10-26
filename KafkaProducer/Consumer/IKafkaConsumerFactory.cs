@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 
 namespace KafkaProducer.Consumer
 {
-    public interface IKafkaConsumerFactory<TKey, TValue>
+    public interface IKafkaConsumerFactory
     {
-        IConsumer<TKey, TValue> CreateConsumer();
+        //Confluent.Kafka class used to configure and build a Kafka consumer.
+        ConsumerBuilder<TKey, TValue> CreateBuilder<TKey, TValue>()
+             where TValue : class;
     }
 }

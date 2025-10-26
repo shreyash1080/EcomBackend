@@ -14,17 +14,14 @@ namespace API.BackgroundServices
     public class OrderConsumerService : BackgroundService
     {
         private readonly ILogger<OrderConsumerService> _logger;
-        private readonly IKafkaConsumerFactory<string, OrderEvent> _consumerFactory;
-        private readonly KafkaConfig _kafkaConfig;
+        private readonly IKafkaConsumerFactory _consumerFactory;
 
         public OrderConsumerService(
             ILogger<OrderConsumerService> logger,
-            IKafkaConsumerFactory<string, OrderEvent> consumerFactory,
-            KafkaConfig kafkaConfig)
+            IKafkaConsumerFactory consumerFactory)
         {
             _logger = logger;
             _consumerFactory = consumerFactory;
-            _kafkaConfig = kafkaConfig;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -40,9 +37,9 @@ namespace API.BackgroundServices
 
             await Task.Run(() =>
             {
-                using var consumer = _consumerFactory.CreateConsumer();
+                using var consumer = _consumerFactory.CreateBuilder<string, OrderEvent>().Build();
                 consumer.Subscribe(topicName);
-                _logger.LogInformation($"Subscribed to topic: {topicName} with Group ID: {_kafkaConfig.Consumer.GroupId}");
+                _logger.LogInformation($"Subscribed to topic: {topicName}");
 
                 try
                 {

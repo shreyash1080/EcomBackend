@@ -33,6 +33,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -122,20 +123,21 @@ if (useKafka)
         sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
     builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
 
-    //Consumer
     builder.Services.AddSingleton<ISchemaRegistryClient>(sp =>
     {
         var config = sp.GetRequiredService<KafkaConfig>();
+        //This class holds connection settings for the Schema Registry.
         var schemaRegistryConfig = new Confluent.SchemaRegistry.SchemaRegistryConfig
         {
             Url = config.SchemaRegistryUrl,
 
         };
-        // Use the cached client for performance
+        //Why Cache? -  Because it avoids repeatedly calling the Schema Registry for every message.
+        //Once it retrieves a schema, it keeps it in memory for fast reuse.
         return new CachedSchemaRegistryClient(schemaRegistryConfig);
 
     });
-    builder.Services.AddSingleton<IKafkaConsumerFactory<string, OrderEvent>, KafkaConsumerFactory>();
+    builder.Services.AddSingleton<IKafkaConsumerFactory, KafkaConsumerFactory>();
     builder.Services.AddHostedService<OrderConsumerService>();
 }
 else

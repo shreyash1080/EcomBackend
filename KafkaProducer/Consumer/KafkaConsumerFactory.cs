@@ -1,20 +1,25 @@
 ﻿using Confluent.Kafka;
-using KafkaProducer.Configuration;
+using Confluent.Kafka.SyncOverAsync;
+using Confluent.SchemaRegistry;
+using Confluent.SchemaRegistry.Serdes;
 using KafkaProducer.Avro.Generated;
+using KafkaProducer.Configuration;
 using Newtonsoft.Json;
 
 namespace KafkaProducer.Consumer
 {
-    public class KafkaConsumerFactory : IKafkaConsumerFactory<string, OrderEvent>
+    public class KafkaConsumerFactory : IKafkaConsumerFactory
     {
         private readonly KafkaConfig _config;
-
-        public KafkaConsumerFactory(KafkaConfig config)
+        private readonly ISchemaRegistryClient _schemaRegistryClient;
+        public KafkaConsumerFactory(KafkaConfig config, ISchemaRegistryClient schemaRegistryClient)
         {
             _config = config;
+            _schemaRegistryClient = schemaRegistryClient;
         }
 
-        public IConsumer<string, OrderEvent> CreateConsumer()
+        public ConsumerBuilder<TKey, TValue> CreateBuilder<TKey, TValue>()
+              where TValue : class
         {
             var consumerConfig = new ConsumerConfig
             {
@@ -26,21 +31,30 @@ namespace KafkaProducer.Consumer
                 AllowAutoCreateTopics = false
             };
 
-            var consumerBuilder = new ConsumerBuilder<string, OrderEvent>(consumerConfig)
-                .SetKeyDeserializer(Deserializers.Utf8)            // Key = string
-                .SetValueDeserializer(new JsonDeserializer<OrderEvent>()); // Value = JSON
+            var builder = new ConsumerBuilder<TKey, TValue>(consumerConfig);
 
-            return consumerBuilder.Build();
-        }
-    }
+            // --- Configure Key Deserializer ---
+            // Handle common key types automatically
+            if (typeof(TKey) == typeof(string))
+            {
+                builder.SetKeyDeserializer((IDeserializer<TKey>)Deserializers.Utf8);
+            }
+            else if (typeof(TKey) == typeof(Ignore) || typeof(TKey) == typeof(Null))
+            {
+                // Use a cast to ensure type compatibility
+                builder.SetKeyDeserializer((IDeserializer<TKey>)Deserializers.Ignore);
+            }
+            else
+            {
+                // Default to Avro for any other complex type
+                builder.SetKeyDeserializer(new AvroDeserializer<TKey>(_schemaRegistryClient).AsSyncOverAsync());
+            }
 
-    public class JsonDeserializer<T> : IDeserializer<T>
-    {
-        public T Deserialize(ReadOnlySpan<byte> data, bool isNull, SerializationContext context)
-        {
-            if (isNull || data.IsEmpty) return default!;
-            var json = System.Text.Encoding.UTF8.GetString(data);
-            return JsonConvert.DeserializeObject<T>(json) ?? default!;
+            //Assumes the value is always Avro.
+           // Uses the Schema Registry to validate and deserialize messages into your class
+            builder.SetValueDeserializer(new AvroDeserializer<TValue>(_schemaRegistryClient).AsSyncOverAsync());
+
+            return builder;
         }
     }
 }
