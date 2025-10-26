@@ -16,47 +16,19 @@ namespace KafkaProducer.Publisher
         private readonly KafkaConfig _kafkaConfig;
         private readonly ILogger<TopicPublisher> _logger;
 
-        /// <summary>
-        /// Initializes the TopicPublisher with Kafka configurations and logger.
-        /// </summary>
-        /// <param name="kafkaConfig">Configuration settings for Kafka.</param>
-        /// <param name="logger">Logger instance for logging messages.</param>
+
         public TopicPublisher(KafkaConfig kafkaConfig, ILogger<TopicPublisher> logger)
         {
             _kafkaConfig = kafkaConfig;
             _logger = logger;
 
-            // Test broker connectivity at startup
-            //using var adminClient = new AdminClientBuilder(new AdminClientConfig
-            //{ BootstrapServers = kafkaConfig.BootstrapServers }).Build();
-            //var metadata = adminClient.GetMetadata(TimeSpan.FromSeconds(10));
-            //if (metadata.Brokers.Count == 0)
-            //{
-            //    throw new InvalidOperationException("Kafka broker unreachable");
-            //}
 
             //ProducerConfig is a configuration class for setting up a Kafka producer. It defines how the producer behaves, including Kafka broker settings, acknowledgments, and client identity.
             var config = new ProducerConfig
             {
                 BootstrapServers = "localhost:9093",//_kafkaConfig.BootstrapServers, // This will get "localhost:9093" from your appsettings
                 ClientId = "graphql-producer"
-                // Direct Confluent Cloud values
-                //BootstrapServers = "pkc-619z3.us-east1.gcp.confluent.cloud:9093",
-                //SecurityProtocol = SecurityProtocol.SaslSsl,
-                //SaslMechanism = SaslMechanism.Plain,
-                //SaslUsername = "656XTLT7FQD4EMQG",
-                //SaslPassword = "oNi81vYy9QCzLLmhpc1odNH9L9nSNZeDcXrPzv8SRdQWxJYddmOa/kUV1wHjPsZL",
 
-                //// Preserve existing appsettings-driven configs
-                //ClientId = "ccloud-csharp-client-1fd89a7b-0e38-407c-b0c4-28100baaa739",
-                //Acks = _kafkaConfig.Producer.Acks,
-                //MessageTimeoutMs = _kafkaConfig.Producer.MessageTimeoutMs,
-                //RetryBackoffMs = _kafkaConfig.Producer.RetryBackoffMs,
-                //EnableIdempotence = _kafkaConfig.Producer.EnableIdempotence,
-
-                //// Add recommended Confluent Cloud settings
-                //SocketTimeoutMs = 30000,
-                //RequestTimeoutMs = 30000
             };
 
             //A builder class that helps create a Kafka producer based on ProducerConfig.
@@ -78,7 +50,7 @@ namespace KafkaProducer.Publisher
                 var kafkaMessage = new Message<string, string>
                 {
                     Key = key?.ToString(),
-                    Value = JsonSerializer.Serialize(message) // Use System.Text.Json
+                    Value = JsonSerializer.Serialize(message) 
                 };
 
                 // Publish message to the Kafka topic

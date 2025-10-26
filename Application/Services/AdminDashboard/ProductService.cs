@@ -50,10 +50,7 @@ namespace Application.Services.AdminDashboard
                     savedProduct.Id,
                     savedProduct
                 );
-                await _topicPublisher.TryPublishMessage(
-                TopicNameEnum.AddProductTopic,
-                savedProduct.Id,
-                product);
+
                 Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
 
                 if (savedProduct == null)

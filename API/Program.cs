@@ -1,22 +1,31 @@
 ﻿using API.GraphQl.AdminDashboard;
 using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
+using API.GraphQl.Ecommerce.Orders.Types;
+using API.GraphQl.Ecommerce.Orders.Types.InputType;
 using API.GraphQl.ECommerce;
 using Application.AutoMapping;
+using Application.AutoMapping.Ecommerce.Orders;
+using Application.AutoMapping.Orders;
 using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
+using Application.Services.ECommerce.Orders;
 using Confluent.Kafka;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.AdminDashboard;
 using Core.Interfaces.EcomAdmin;
 using Core.Interfaces.Ecommerce;
+using Core.Interfaces.Ecommerce.Orders;
 using Infrastructure.Migrations;
 using Infrastructure.Repositories;
 using Infrastructure.Repositories.AdminDashboard;
 using Infrastructure.Repositories.EcomAdminRepository;
 using Infrastructure.Repositories.Ecommerce;
+using Infrastructure.Repositories.Ecommerce.Orders;
 using KafkaProducer.Configuration;
 using KafkaProducer.Publisher;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -36,10 +45,12 @@ builder.Services.AddGraphQLServer()
     .AddTypeExtension<QueryEcom>()
     .AddTypeExtension<QueryEcomAdmin>()
     .AddMutationType<Mutation>()
+    .AddTypeExtension<OrderMutationsExtension>()
     //.AddTypeExtension<MutationEcom>()
     .AddType<AddProductInputType>()
     .AddType<ProductType>()
     .AddType<AddProductImageInputType>()
+    .AddType<OrderInput>()
     .AddUploadType()
     .ModifyRequestOptions(o =>
     {
@@ -68,15 +79,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Connection string from appsettings.json
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 string ecomAdminConnectionString = builder.Configuration.GetConnectionString("EcomAdminDbConnection");
+string orderDbconnectionString = builder.Configuration.GetConnectionString("OrderDbconnection");
+
 
 // Run DB Migrations
 MigrationService.RunMigrations(connectionString);
+
+builder.Services.AddDbContext<OrdersDbContext>(options =>
+    options.UseSqlServer(orderDbconnectionString)
+);
 
 // Register repositories
 builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
 builder.Services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(connectionString));
 builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
 builder.Services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConnectionString));
+builder.Services.AddScoped<IOrderRepository>(provider =>
+{
+    var dbContext = provider.GetRequiredService<OrdersDbContext>();
+    return new EComOrderRepository( dbContext);
+});
+
 
 
 // Register services unconditionally, as they will always have their dependencies met.
@@ -84,6 +107,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<EcomProductService>();
 builder.Services.AddScoped<EcomAdminService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<OrderServices>();
 
 // --- THIS IS THE MODIFIED LOGIC ---
 if (useKafka)
@@ -106,6 +130,10 @@ else
 builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
 builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
 builder.Services.AddAutoMapper(typeof(EcomAdminMappingProfile));
+builder.Services.AddAutoMapper(typeof(OrdersMappingProfile));
+builder.Services.AddAutoMapper(typeof(OrdersKafkaMappingProfile));
+
+
 
 // Health checks for SQL Server and (conditionally) Kafka
 var healthChecksBuilder = builder.Services.AddHealthChecks()

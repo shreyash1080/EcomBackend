@@ -1,0 +1,47 @@
+﻿{
+  "type": "record",
+  "name": "OrderValue",
+  "namespace": "KafkaProducer.AvroSchemas",
+  "fields": [
+    {
+      "name": "UserId",
+      "type": "int"
+    },
+    {
+      "name": "OrderTotal",
+      "type": "double"
+    },
+    {
+      "name": "Status",
+      "type": "string"
+    },
+    {
+      "name": "CreatedAt",
+      "type": "string"
+    },
+    {
+      "name": "Items",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "OrderItem",
+          "fields": [
+            {
+              "name": "ProductId",
+              "type": "int"
+            },
+            {
+              "name": "Quantity",
+              "type": "int"
+            },
+            {
+              "name": "Price",
+              "type": "double"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿
 using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace KafkaProducer.Topic
 {
@@ -19,7 +16,10 @@ namespace KafkaProducer.Topic
         UpdateProductTopic = 2,
 
         [Description("delete.product.topic.evt.")]
-        DeleteProductTopic = 3
+        DeleteProductTopic = 3,
+
+        [Description("Create.Order.topic.pvt.v1")]
+         CreateOrderTopic = 4
     }
 
     public static class TopicNameEnumExtensions
