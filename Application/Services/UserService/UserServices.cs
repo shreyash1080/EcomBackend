@@ -95,7 +95,7 @@ namespace Application.Service.UserService
             var addedUser = await _repository.AddUsersAsync(userEntity);
             if (addedUser != null)
             {
-                _logger.LogInformation($"User created successfully with email: {addedUser.Email}");
+                _logger.LogInformation($"User created successfully.");
             }
             else
             {
