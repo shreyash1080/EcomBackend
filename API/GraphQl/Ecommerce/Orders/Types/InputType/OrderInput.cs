@@ -11,6 +11,7 @@ namespace API.GraphQl.Ecommerce.Orders.Types.InputType
 
             // === 1. Fields the Client MUST Send ===
             descriptor.Field(f => f.CustomerId).Type<NonNullType<IdType>>();
+            descriptor.Field(f => f.PaymentMethodId).Type<NonNullType<ByteType>>();
             descriptor.Field(f => f.ShippingAmount).Type<NonNullType<DecimalType>>();
             descriptor.Field(f => f.ShippingMethod).Type<StringType>();
             descriptor.Field(f => f.OrderItems).Type<NonNullType<ListType<NonNullType<OrderItemInput>>>>();

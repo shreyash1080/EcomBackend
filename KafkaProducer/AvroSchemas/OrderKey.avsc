@@ -1,7 +1,7 @@
 ﻿{
   "type": "record",
   "name": "OrderKey",
-  "namespace": "KafkaProducer.AvroSchemas", 
+  "namespace": "KafkaProducer.AvroSchemas",
   "fields": [
     {
       "name": "OrderId",

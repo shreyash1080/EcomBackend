@@ -11,22 +11,24 @@ using Application.Services.ECommerce.Orders;
 using Application.Services.ECommerce.Users;
 using Microsoft.Extensions.DependencyInjection;
 
-public static class ApplicationRegistration
+namespace Application
 {
-    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+    public static class ApplicationRegistration
     {
-        // Service registrations
-        services.AddScoped<IProductService, ProductService>();
-        services.AddScoped<IEcomProductService, EcomProductService>();
-        services.AddScoped<IEcomAdminService, EcomAdminService>();
-        services.AddScoped<IUserServices, UserService>();
-        services.AddScoped<IOrderServices, OrderServices>();
-        services.AddScoped<IEcomUserServices, EcomUserService>();
+        public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+        {
+            // Service registrations
+            services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IEcomProductService, EcomProductService>();
+            services.AddScoped<IEcomAdminService, EcomAdminService>();
+            services.AddScoped<IUserServices, UserService>();
+            services.AddScoped<IOrderServices, OrderServices>();
+            services.AddScoped<IEcomUserServices, EcomUserService>();
 
+            // AutoMapper auto-discovery
+            services.AddAutoMapper(typeof(ProductMappingProfile).Assembly);
 
-        // AutoMapper auto-discovery
-        services.AddAutoMapper(typeof(ProductMappingProfile).Assembly);
-
-        return services;
+            return services;
+        }
     }
 }

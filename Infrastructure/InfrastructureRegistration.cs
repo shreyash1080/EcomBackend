@@ -17,33 +17,35 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
-public static class InfrastructureRegistration
+namespace Infrastructure
 {
-    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+    public static class InfrastructureRegistration
     {
-        string defaultConn = configuration.GetConnectionString("DefaultConnection")!;
-        string ecomAdminConn = configuration.GetConnectionString("EcomAdminDbConnection")!;
-        string orderConn = configuration.GetConnectionString("OrderDbconnection")!;
-        string userConn = configuration.GetConnectionString("EcomUserDbConnection")!;
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            string defaultConn = configuration.GetConnectionString("DefaultConnection")!;
+            string ecomAdminConn = configuration.GetConnectionString("EcomAdminDbConnection")!;
+            string orderConn = configuration.GetConnectionString("OrderDbconnection")!;
+            string userConn = configuration.GetConnectionString("EcomUserDbConnection")!;
 
-        // DbContexts
-        services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(orderConn));
-        services.AddDbContext<UsersContext>(options => options.UseSqlServer(userConn));
+            // DbContexts
+            services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(orderConn));
+            services.AddDbContext<UsersContext>(options => options.UseSqlServer(userConn));
 
-        // String-based repositories
-        services.AddSingleton<IProductRepository>(provider => new ProductRepository(defaultConn));
-        services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(defaultConn));
-        services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConn));
+            // String-based repositories
+            services.AddSingleton<IProductRepository>(provider => new ProductRepository(defaultConn));
+            services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(defaultConn));
+            services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConn));
 
 
-        services.AddScoped<IOrderRepository, EComOrderRepository>();
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IEcomUserRepository, EcomUserRepository>();
+            services.AddScoped<IOrderRepository, EComOrderRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IEcomUserRepository, EcomUserRepository>();
 
-        // Migrations
-        MigrationService.RunMigrations(defaultConn);
+            // Migrations
+            MigrationService.RunMigrations(defaultConn);
 
-        return services;
+            return services;
+        }
     }
 }
