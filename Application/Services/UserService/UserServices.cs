@@ -99,7 +99,7 @@ namespace Application.Service.UserService
             }
             else
             {
-                _logger.LogError($"Failed to created user in DB {addedUser.Email}");
+                _logger.LogError($"Failed to created user in DB ");
                 return new ServiceResponse<ResponseUserModel>
                 {
                     Data = null,
