@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Application.Models.EcomAdmin;
+using Common.Response;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,5 +10,6 @@ namespace Application.Interfaces.EcomAdmin
 {
     public interface IEcomAdminService
     {
+        Task<ServiceResponse<List<EcomAdminPromotionalContentModel>>> GetEcomAdminPromotionalContentsAsync(string DisplayLocation);
     }
 }

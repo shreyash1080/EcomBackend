@@ -79,7 +79,7 @@ namespace Infrastructure.Repositories.Ecommerce
 
                     if (productImage != null)
                     {
-                        currentProduct.ProductImages.Add(productImage);
+                        currentProduct?.ProductImages?.Add(productImage);
                     }
 
                     return currentProduct;
@@ -139,7 +139,6 @@ namespace Infrastructure.Repositories.Ecommerce
             {
                 return Enumerable.Empty<SearchProduct>();
             }
-
             return products;
         }
     }

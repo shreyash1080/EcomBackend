@@ -1,42 +1,29 @@
-﻿using Application.Models.AdminDashboard;
-using Application.Services.AdminDashboard;
-using Common.Response;
-using Core.Entities;
-using HotChocolate;
+﻿using Application.Interfaces.AdminDashboard;
+using Application.Interfaces.ECommerce.Users;
+using Application.Models.AdminDashboard;
 using HotChocolate.Authorization;
-using Microsoft.Graph.Models;
 
-namespace API.GraphQl.AdminDashboard // Update based on where you moved it
+namespace API.GraphQl.AdminDashboard 
 {
     public class Query
     {
-        private readonly ProductService _productService;
-        private readonly UserService _userService;
-
-        public Query(ProductService productService, UserService userService)// // Inject ProductService in constructor
-        {
-            _productService = productService;
-            _userService = userService;
-        }
-
         [Authorize]
         [GraphQLName("GetProductsAsync")]
-        public async Task<List<ProductModel>> GetProductsAsync(int UserId) => await _productService.GetProductsAsync(UserId);
-
-
-        [GraphQLName("GetUserLoginAsync")]
-        public async Task<string> GetUserLoginAsync(string email, string password)
+        public async Task<List<ProductModel>> GetProductsAsync(
+              int UserId,
+              [Service] IProductService productService) // <-- Inject here
         {
-            return await _userService.GetUserLoginServiceAsync(email, password);
+            return await productService.GetProductsAsync(UserId);
         }
 
-        //If No Constructor is ther ethen we use this service -- Here, HotChocolate takes care of injecting ProductService at runtime.
-        //pzublic async Task<List<Product>> GetProductsAsync([Service] ProductService productService)
-        //{
-        //    return await productService.GetProductsAsync();
-        //}
-
-
+        [GraphQLName("GetAdminDashUserLoginAsync")]
+        public async Task<string> GetAdminDashUserLoginAsync(
+            string email,
+            string password,
+            [Service] IUserServices userService) 
+        {
+            return await userService.GetUserLoginServiceAsync(email, password,"Seller");
+        }
 
     }
 }

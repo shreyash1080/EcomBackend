@@ -4,37 +4,45 @@ using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
 using API.GraphQl.Ecommerce.Orders.Types;
 using API.GraphQl.Ecommerce.Orders.Types.InputType;
+using API.GraphQl.Ecommerce.Types;
+using API.GraphQl.Ecommerce.Types.Input;
 using API.GraphQl.ECommerce;
 using Application.AutoMapping;
 using Application.AutoMapping.Ecommerce.Orders;
+using Application.AutoMapping.Ecommerce.Users;
 using Application.AutoMapping.Orders;
+using Application.Service.UserService;
 using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
 using Application.Services.ECommerce.Orders;
+using Application.Services.ECommerce.Users;
 using Confluent.Kafka;
 using Confluent.SchemaRegistry;
+using Core.Entities.Ecommerce.data;
+using Core.Entities.Ecommerce.Data;
 using Core.Entities.Ecommerce.Data.OrdersDb;
+using Core.Interfaces;
 using Core.Interfaces.AdminDashboard;
 using Core.Interfaces.EcomAdmin;
 using Core.Interfaces.Ecommerce;
 using Core.Interfaces.Ecommerce.Orders;
 using Infrastructure.Migrations;
+using Infrastructure.Repositories;
 using Infrastructure.Repositories.AdminDashboard;
-using Infrastructure.Repositories.EcomAdminRepository;
+using Infrastructure.Repositories.EcomAdmin;
 using Infrastructure.Repositories.Ecommerce;
 using Infrastructure.Repositories.Ecommerce.Orders;
-using KafkaProducer.Avro.Generated;
-using KafkaProducer.Configuration;
+using Infrastructure.Repositories.Ecommerce.Users;
 using KafkaProducer.Configuration;
 using KafkaProducer.Consumer;
 using KafkaProducer.Publisher;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System;
+using Microsoft.Win32;
 using System.Text;
+using API.GraphQl;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,26 +50,7 @@ var builder = WebApplication.CreateBuilder(args);
 bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
 var _kafkaConfig = builder.Configuration.GetSection("Kafka").Get<KafkaConfig>();
 
-// Register Hot Chocolate GraphQL Server
-builder.Services.AddGraphQLServer()
-    .AddAuthorization()
-    .AddQueryType<Query>()
-    .AddTypeExtension<QueryEcom>()
-    .AddTypeExtension<QueryEcomAdmin>()
-    .AddMutationType<Mutation>()
-    .AddTypeExtension<OrderMutationsExtension>()
-    //.AddTypeExtension<MutationEcom>()
-    .AddType<AddProductInputType>()
-    .AddType<ProductType>()
-    .AddType<AddProductImageInputType>()
-    .AddType<OrderInput>()
-    .AddUploadType()
-    .ModifyRequestOptions(o =>
-    {
-        o.ExecutionTimeout = TimeSpan.FromMinutes(3);
-        o.IncludeExceptionDetails = true;
-    });
-
+builder.Services.AddGraphQlServices();
 // Configure JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -82,37 +71,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 // Connection string from appsettings.json
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-string ecomAdminConnectionString = builder.Configuration.GetConnectionString("EcomAdminDbConnection");
-string orderDbconnectionString = builder.Configuration.GetConnectionString("OrderDbconnection");
 
-
-// Run DB Migrations
-MigrationService.RunMigrations(connectionString);
-
-builder.Services.AddDbContext<OrdersDbContext>(options =>
-    options.UseSqlServer(orderDbconnectionString)
-);
-
-// Register repositories
-builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
-builder.Services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(connectionString));
-builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
-builder.Services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConnectionString));
-builder.Services.AddScoped<IOrderRepository>(provider =>
-{
-    var dbContext = provider.GetRequiredService<OrdersDbContext>();
-    return new EComOrderRepository( dbContext);
-});
-
-
-
-// Register services unconditionally, as they will always have their dependencies met.
-builder.Services.AddScoped<ProductService>();
-builder.Services.AddScoped<EcomProductService>();
-builder.Services.AddScoped<EcomAdminService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<OrderServices>();
-
+// === Register all your dependencies in two clean lines ===
+//Application and Infrastructure layers dependency injection
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 if (useKafka)
 {
@@ -147,15 +110,6 @@ else
     builder.Services.AddSingleton<ITopicPublisher, NullTopicPublisher>();
 }
 
-// AutoMapper registration
-builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
-builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
-builder.Services.AddAutoMapper(typeof(EcomAdminMappingProfile));
-builder.Services.AddAutoMapper(typeof(OrdersMappingProfile));
-builder.Services.AddAutoMapper(typeof(OrdersKafkaMappingProfile));
-
-
-
 // Health checks for SQL Server and (conditionally) Kafka
 var healthChecksBuilder = builder.Services.AddHealthChecks()
     .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5));
@@ -164,16 +118,6 @@ if (useKafka)
 {
     healthChecksBuilder.AddKafka(new ProducerConfig
     {
-        //Cloud Connect
-        //BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
-        //SecurityProtocol = SecurityProtocol.SaslSsl,
-        //SaslMechanism = SaslMechanism.Plain,
-        //SaslUsername = builder.Configuration["Kafka:SaslUsername"],
-        //SaslPassword = builder.Configuration["Kafka:SaslPassword"],
-        //SocketTimeoutMs = 5000,
-        //MessageTimeoutMs = 5000,
-        //RequestTimeoutMs = 5000
-        // Connect to the local Kafka broker
         BootstrapServers = _kafkaConfig.BootstrapServers, // This will get "localhost:9093" from your appsettings
         ClientId = "graphql-producer"
     }, timeout: TimeSpan.FromSeconds(10));

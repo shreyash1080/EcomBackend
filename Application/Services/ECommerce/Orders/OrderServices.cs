@@ -8,24 +8,15 @@ using  KafkaProducer.Avro.Generated;
 using KafkaProducer.Publisher;
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
-using KafkaProducer.Avro.Generated;
-using KafkaProducer.AvroSchemas;
-
-
 
 namespace Application.Services.ECommerce.Orders
 {
     public class OrderServices : IOrderServices
     {
-
-
         private readonly IOrderRepository _repository;
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
         private readonly ILogger<OrderServices> _logger;
-
-
-
 
         public OrderServices(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper, ILogger<OrderServices> logger)
         {
@@ -52,6 +43,7 @@ namespace Application.Services.ECommerce.Orders
                 var messageKey =createdEntity.OrderId;
                 var messageValue = _mapper.Map<OrderEvent>(createdEntity);
 
+                //Published so can we used effientily By - Notification, 
                 bool isPublished = await _topicPublisher.TryPublishMessage(TopicNameEnum.CreateOrderTopic,
                                                                             messageKey,
                                                                             messageValue);

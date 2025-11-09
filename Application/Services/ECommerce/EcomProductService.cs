@@ -1,33 +1,22 @@
 using Application.Interfaces.ECommerce;
-using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce;
 using AutoMapper;
 using Common.Response;
-using Core.Entities.AdminDashboard;
-using Core.Entities.Ecommerce;
 using Core.Interfaces.Ecommerce;
-using KafkaProducer.Publisher;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Application.Services.ECommerce
 {
     public class EcomProductService : IEcomProductService
     {
-
         private readonly IEcomProductRepository _repository;
         private readonly IMapper _mapper;
-
 
         public EcomProductService(IEcomProductRepository repository, IMapper mapper)
         {
             _repository = repository;
             _mapper = mapper;
         }
-
 
         public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
         {
@@ -54,7 +43,6 @@ namespace Application.Services.ECommerce
                 Message = "Products fetched successfully.",
                 Success = true
             };
-            
         }
         public async Task<ServiceResponse<EcomProductModel>>  GetEcomProductByIdAsync(int productId)
         {
@@ -77,7 +65,6 @@ namespace Application.Services.ECommerce
                 Success = true
             };
         }
-
         public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId)
         {
             var offers = await _repository.GetAvailableOffers(productId);
@@ -98,7 +85,6 @@ namespace Application.Services.ECommerce
                 Success = true
             };
         }
-
         public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm)
         {
             var products = await _repository.SearchProductsAsync(searchTerm);

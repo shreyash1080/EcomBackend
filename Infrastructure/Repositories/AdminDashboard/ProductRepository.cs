@@ -166,26 +166,5 @@ namespace Infrastructure.Repositories.AdminDashboard
             productImage.Id = parameters.Get<int>("@NewId");
             return productImage;
         }
-
-
     }
 }
-
-
-
-//What is using var?
-//using var reader = await command.ExecuteReaderAsync();
-//✅ The using keyword ensures that resources are properly disposed of after use.
-//✅ var is used to automatically infer the type (SqlDataReader in this case).
-//Why Do We Need to Dispose of SqlDataReader?
-//Problem Without using
-//SqlDataReader opens a database connection and keeps it open until manually closed. If we forget to close/dispose of it, we could: ❌ Cause memory leaks
-//❌ Keep connections open, leading to connection pool exhaustion
-//❌ Risk locking database tables, affecting performance
-
-//Solution with using
-//The using keyword ensures that SqlDataReader is disposed of automatically when it goes out of scope.
-
-//✅ No need to manually close reader.Close()
-//✅ Prevents memory leaks & database connection issues
-//✅ Code is cleaner and safer

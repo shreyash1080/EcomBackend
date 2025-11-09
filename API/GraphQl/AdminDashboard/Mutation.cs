@@ -12,11 +12,11 @@ namespace API.GraphQl.AdminDashboard
     public class Mutation
     {
 
-        public async Task<QLResponseUserModel> AddUsersAsync(UserModel userInput, [Service] UserService userService)
-        {
+        //public async Task<ResponseUserModel> AddUsersAsync(UserModel userInput, [Service] UserService userService)
+        //{
 
-            return await userService.AddUsersServiceAsync(userInput);
-        }
+        //    return await userService.AddUsersServiceAsync(userInput);
+        //}
 
         [Authorize]
         public async Task<ServiceResponse<string>> DeleteProductAsync(int productId, [Service] ProductService productService)
