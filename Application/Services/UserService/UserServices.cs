@@ -95,11 +95,11 @@ namespace Application.Service.UserService
             var addedUser = await _repository.AddUsersAsync(userEntity);
             if (addedUser != null)
             {
-                _logger.LogInformation($"User created successfully with email: {addedUser?.Email}");
+                _logger.LogInformation($"User created successfully with email: {addedUser.Email}");
             }
             else
             {
-                _logger.LogError($"Failed to created user in DB {addedUser?.Email}");
+                _logger.LogError($"Failed to created user in DB {addedUser.Email}");
                 return new ServiceResponse<ResponseUserModel>
                 {
                     Data = null,
