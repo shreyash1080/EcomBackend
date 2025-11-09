@@ -6,7 +6,7 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
     {
         protected override void Configure(IInputObjectTypeDescriptor<UpdateProductModel> descriptor)
         {
-            descriptor.Name("UpdateProductInput");
+            descriptor.Name("UpdateProductModelInput");
 
             descriptor.Field(t => t.Id)
                 .ID("Id")
