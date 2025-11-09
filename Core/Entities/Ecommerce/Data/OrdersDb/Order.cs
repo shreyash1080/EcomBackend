@@ -2,7 +2,7 @@
 
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
-
+// NOSONAR
 public partial class Order
 {
     public long OrderId { get; set; }

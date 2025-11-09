@@ -1,58 +1,64 @@
 ﻿using Confluent.Kafka;
+using Confluent.SchemaRegistry;
+using Confluent.SchemaRegistry.Serdes;
 using KafkaProducer.Configuration;
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System;
-using System.Threading.Tasks;
-using System.Text.Json;
+using Microsoft.Graph.Models;
 
 namespace KafkaProducer.Publisher
 {
-    public class TopicPublisher : ITopicPublisher
+    public class TopicPublisher : ITopicPublisher, IDisposable
     {
-        private readonly IProducer<string, string> _producer;
+        private readonly IProducer<string, byte[]> _producer;
         private readonly KafkaConfig _kafkaConfig;
         private readonly ILogger<TopicPublisher> _logger;
+        private readonly ISchemaRegistryClient _schemaRegistryClient;
 
 
-        public TopicPublisher(KafkaConfig kafkaConfig, ILogger<TopicPublisher> logger)
+        public TopicPublisher(KafkaConfig kafkaConfig, ILogger<TopicPublisher> logger, ISchemaRegistryClient schemaRegistryClient)
         {
             _kafkaConfig = kafkaConfig;
             _logger = logger;
+            _schemaRegistryClient = schemaRegistryClient;
 
 
             //ProducerConfig is a configuration class for setting up a Kafka producer. It defines how the producer behaves, including Kafka broker settings, acknowledgments, and client identity.
             var config = new ProducerConfig
             {
-                BootstrapServers = "localhost:9093",//_kafkaConfig.BootstrapServers, // This will get "localhost:9093" from your appsettings
+                BootstrapServers = "localhost:9093",//_kafkaConfig.BootstrapServers, /
                 ClientId = "graphql-producer"
 
             };
 
             //A builder class that helps create a Kafka producer based on ProducerConfig.
-            _producer = new ProducerBuilder<string, string>(config)
+            _producer = new ProducerBuilder<string, byte[]>(config)
+            //This tells you:,how many messages have been sent,average message size,broker connection states,queue sizes,latency metrics, and more.
                 .SetStatisticsHandler((_, json) =>
                     _logger.LogInformation($"Producer stats: {json}"))
                 .Build();
+            _schemaRegistryClient = schemaRegistryClient;
         }
 
         public async Task<bool> TryPublishMessage<TKey, TMessage>(TopicNameEnum topicName, TKey key, TMessage message)
         {
-
-
             try
             {
                 Console.WriteLine($"🔹 Publishing Kafka Message - Topic: {topicName.GetEnumDescription()}, Key: {key}");
+                // 1. Create an Avro serializer for the specific TMessage type
+                var avroSerializer = new AvroSerializer<TMessage>(_schemaRegistryClient);
 
-                // Convert the message and key to string for Kafka.
-                var kafkaMessage = new Message<string, string>
+                // 2.Serialize the message into Avro(binary) format
+                byte[] avroValue = await avroSerializer.SerializeAsync(
+                    message,
+                    new SerializationContext(MessageComponentType.Value, topicName.GetEnumDescription()));
+     
+                // 3. Create the message with the byte[] value
+                var kafkaMessage = new Message<string, byte[]> 
                 {
-                    Key = key?.ToString(),
-                    Value = JsonSerializer.Serialize(message) 
+                    Key = key?.ToString() ?? string.Empty,
+                    Value = avroValue
                 };
-
                 // Publish message to the Kafka topic
                 //An asynchronous method that sends messages to a Kafka topic.
                 var result = await _producer.ProduceAsync(topicName.GetEnumDescription(), kafkaMessage);
@@ -63,7 +69,7 @@ namespace KafkaProducer.Publisher
 
                 return true;
             }
-            catch (ProduceException<string, string> ex)
+            catch (ProduceException<string, byte[]> ex)
             {
                 _logger.LogError($"Kafka delivery error: {ex.Error.Reason}");
                 return false;

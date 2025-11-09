@@ -11,10 +11,8 @@ namespace Application.Services.ECommerce
 {
     public class EcomAdminService : IEcomAdminService
     {
-
         private readonly IEcomAdminRepository _repository;
         private readonly IMapper _mapper;
-
 
         public EcomAdminService(IEcomAdminRepository repository, IMapper mapper)
         {

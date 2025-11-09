@@ -1,36 +1,17 @@
-﻿using API.GraphQl.AdminDashboard;
-using API.GraphQl.AdminDashboard.Types.InputType;
-using API.GraphQl.AdminDashboard.Types.OutputType;
-using API.GraphQl.Ecommerce.Orders.Types;
-using API.GraphQl.Ecommerce.Orders.Types.InputType;
-using API.GraphQl.ECommerce;
-using Application.AutoMapping;
-using Application.AutoMapping.Ecommerce.Orders;
-using Application.AutoMapping.Orders;
-using Application.Services.AdminDashboard;
-using Application.Services.ECommerce;
-using Application.Services.ECommerce.Orders;
+﻿using API.BackgroundServices;
 using Confluent.Kafka;
-using Core.Entities.Ecommerce.Data.OrdersDb;
-using Core.Interfaces.AdminDashboard;
-using Core.Interfaces.EcomAdmin;
-using Core.Interfaces.Ecommerce;
-using Core.Interfaces.Ecommerce.Orders;
-using Infrastructure.Migrations;
-using Infrastructure.Repositories;
-using Infrastructure.Repositories.AdminDashboard;
-using Infrastructure.Repositories.EcomAdminRepository;
-using Infrastructure.Repositories.Ecommerce;
-using Infrastructure.Repositories.Ecommerce.Orders;
+using Confluent.SchemaRegistry;
 using KafkaProducer.Configuration;
+using KafkaProducer.Consumer;
 using KafkaProducer.Publisher;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Runtime.CompilerServices;
 using System.Text;
+using API.GraphQl;
+using Application;
+using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,26 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
 var _kafkaConfig = builder.Configuration.GetSection("Kafka").Get<KafkaConfig>();
 
-// Register Hot Chocolate GraphQL Server
-builder.Services.AddGraphQLServer()
-    .AddAuthorization()
-    .AddQueryType<Query>()
-    .AddTypeExtension<QueryEcom>()
-    .AddTypeExtension<QueryEcomAdmin>()
-    .AddMutationType<Mutation>()
-    .AddTypeExtension<OrderMutationsExtension>()
-    //.AddTypeExtension<MutationEcom>()
-    .AddType<AddProductInputType>()
-    .AddType<ProductType>()
-    .AddType<AddProductImageInputType>()
-    .AddType<OrderInput>()
-    .AddUploadType()
-    .ModifyRequestOptions(o =>
-    {
-        o.ExecutionTimeout = TimeSpan.FromMinutes(3);
-        o.IncludeExceptionDetails = true;
-    });
-
+builder.Services.AddGraphQlServices();
 // Configure JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -78,38 +40,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 // Connection string from appsettings.json
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-string ecomAdminConnectionString = builder.Configuration.GetConnectionString("EcomAdminDbConnection");
-string orderDbconnectionString = builder.Configuration.GetConnectionString("OrderDbconnection");
 
+// === Register all your dependencies in two clean lines ===
+//Application and Infrastructure layers dependency injection
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
-// Run DB Migrations
-MigrationService.RunMigrations(connectionString);
-
-builder.Services.AddDbContext<OrdersDbContext>(options =>
-    options.UseSqlServer(orderDbconnectionString)
-);
-
-// Register repositories
-builder.Services.AddSingleton<IProductRepository>(provider => new ProductRepository(connectionString));
-builder.Services.AddSingleton<IEcomProductRepository>(provider => new EComProductRepository(connectionString));
-builder.Services.AddSingleton<IUserRepository>(provider => new UserRepository(connectionString));
-builder.Services.AddSingleton<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConnectionString));
-builder.Services.AddScoped<IOrderRepository>(provider =>
-{
-    var dbContext = provider.GetRequiredService<OrdersDbContext>();
-    return new EComOrderRepository( dbContext);
-});
-
-
-
-// Register services unconditionally, as they will always have their dependencies met.
-builder.Services.AddScoped<ProductService>();
-builder.Services.AddScoped<EcomProductService>();
-builder.Services.AddScoped<EcomAdminService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<OrderServices>();
-
-// --- THIS IS THE MODIFIED LOGIC ---
 if (useKafka)
 {
     // If Kafka is ON, register the real services.
@@ -118,6 +54,23 @@ if (useKafka)
     builder.Services.AddSingleton<KafkaConfig>(sp =>
         sp.GetRequiredService<IOptions<KafkaConfig>>().Value);
     builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
+
+    builder.Services.AddSingleton<ISchemaRegistryClient>(sp =>
+    {
+        var config = sp.GetRequiredService<KafkaConfig>();
+        //This class holds connection settings for the Schema Registry.
+        var schemaRegistryConfig = new Confluent.SchemaRegistry.SchemaRegistryConfig
+        {
+            Url = config.SchemaRegistryUrl,
+
+        };
+        //Why Cache? -  Because it avoids repeatedly calling the Schema Registry for every message.
+        //Once it retrieves a schema, it keeps it in memory for fast reuse.
+        return new CachedSchemaRegistryClient(schemaRegistryConfig);
+
+    });
+    builder.Services.AddSingleton<IKafkaConsumerFactory, KafkaConsumerFactory>();
+    builder.Services.AddHostedService<OrderConsumerService>();
 }
 else
 {
@@ -125,15 +78,6 @@ else
     Console.WriteLine("ℹ️ Kafka is disabled. Registering NullTopicPublisher.");
     builder.Services.AddSingleton<ITopicPublisher, NullTopicPublisher>();
 }
-
-// AutoMapper registration
-builder.Services.AddAutoMapper(typeof(ProductMappingProfile));
-builder.Services.AddAutoMapper(typeof(EcomProductMappingProfile));
-builder.Services.AddAutoMapper(typeof(EcomAdminMappingProfile));
-builder.Services.AddAutoMapper(typeof(OrdersMappingProfile));
-builder.Services.AddAutoMapper(typeof(OrdersKafkaMappingProfile));
-
-
 
 // Health checks for SQL Server and (conditionally) Kafka
 var healthChecksBuilder = builder.Services.AddHealthChecks()
@@ -143,16 +87,6 @@ if (useKafka)
 {
     healthChecksBuilder.AddKafka(new ProducerConfig
     {
-        //Cloud Connect
-        //BootstrapServers = builder.Configuration["Kafka:BootstrapServers"],
-        //SecurityProtocol = SecurityProtocol.SaslSsl,
-        //SaslMechanism = SaslMechanism.Plain,
-        //SaslUsername = builder.Configuration["Kafka:SaslUsername"],
-        //SaslPassword = builder.Configuration["Kafka:SaslPassword"],
-        //SocketTimeoutMs = 5000,
-        //MessageTimeoutMs = 5000,
-        //RequestTimeoutMs = 5000
-        // Connect to the local Kafka broker
         BootstrapServers = _kafkaConfig.BootstrapServers, // This will get "localhost:9093" from your appsettings
         ClientId = "graphql-producer"
     }, timeout: TimeSpan.FromSeconds(10));

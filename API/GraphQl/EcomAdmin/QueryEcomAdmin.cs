@@ -16,9 +16,9 @@ namespace API.GraphQl.ECommerce
     [ExtendObjectType("Query")]
     public class QueryEcomAdmin
     {
-        private readonly EcomAdminService _ecomAdminService;
+        private readonly IEcomAdminService _ecomAdminService;
 
-        public QueryEcomAdmin(EcomAdminService ecomAdminService)// // Inject ProductService in constructor
+        public QueryEcomAdmin(IEcomAdminService ecomAdminService)// // Inject ProductService in constructor
         {
             _ecomAdminService = ecomAdminService;
             // _userService = userService;Implement letter IMP

@@ -1,4 +1,4 @@
-﻿using Application.Interfaces;
+﻿using Application.Interfaces.AdminDashboard;
 using Application.Models;
 using Application.Models.AdminDashboard;
 using Application.Services.AdminDashboard;
@@ -11,33 +11,33 @@ namespace API.GraphQl.AdminDashboard
 {
     public class Mutation
     {
-
-        public async Task<QLResponseUserModel> AddUsersAsync(UserModel userInput, [Service] UserService userService)
+        [GraphQLName("AddAdminDashUsersAsync")]
+        public async Task<ServiceResponse<ResponseUserModel>> AddUsersAsync(UserModel userInput, [Service] IUserService userService)
         {
 
             return await userService.AddUsersServiceAsync(userInput);
         }
 
         [Authorize]
-        public async Task<ServiceResponse<string>> DeleteProductAsync(int productId, [Service] ProductService productService)
+        public async Task<ServiceResponse<string>> DeleteProductAsync(int productId, [Service] IProductService productService)
         {
             var result = await productService.DeleteProductServiceAsync(productId);
             return result;
         }
 
         [Authorize]
-        public async Task<ServiceResponse<ProductModel>> AddProductAsync(ProductModel productModel, [Service] ProductService productService)
+        public async Task<ServiceResponse<ProductModel>> AddProductAsync(ProductModel productModel, [Service] IProductService productService)
         {
             return await productService.AddProductServiceAsync(productModel);
         }
 
         [Authorize]
-        public async Task<ServiceResponse<UpdateProductModel>> UpdateProductAsync(UpdateProductModel UpdateProductModel, [Service] ProductService productService)
+        public async Task<ServiceResponse<UpdateProductModel>> UpdateProductAsync(UpdateProductModel UpdateProductModel, [Service] IProductService productService)
         {
             return await productService.UpdateProductServiceAsync(UpdateProductModel);
         }
         [Authorize]
-        public async Task<ServiceResponse<ProductImage>> UploadProductImageAsync(int productId,IFile file,[Service] ProductService productService)
+        public async Task<ServiceResponse<ProductImage>> UploadProductImageAsync(int productId,IFile file,[Service] IProductService productService)
         {
             using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream);

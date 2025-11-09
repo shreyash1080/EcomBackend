@@ -1,4 +1,4 @@
-﻿using Application.Models.AdminDashboard;
+﻿using Application.Models;
 
 namespace API.GraphQl.AdminDashboard.Types.InputType
 {

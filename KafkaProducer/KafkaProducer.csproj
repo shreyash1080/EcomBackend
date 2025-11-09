@@ -14,8 +14,15 @@
     <PackageReference Include="Confluent.SchemaRegistry.Serdes.Avro" Version="2.9.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Ini" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.10" />
     <PackageReference Include="Microsoft.Graph" Version="5.75.0" />
 
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\Generated\" />
+    <Folder Include="Models\Generated\KafkaProducer\AvroSchemas\" />
+    <Folder Include="Models\Generated\KafkaProducer\Avro\Generated\" />
   </ItemGroup>
 
 </Project>

@@ -1,42 +1,53 @@
-﻿using Application.Models.AdminDashboard;
+﻿using Application.Interfaces.ECommerce;
 using Application.Models.Ecommerce;
-using Application.Services.AdminDashboard;
-using Application.Services.ECommerce;
+using Application.Interfaces.ECommerce.Users;
 using Common.Response;
-using Core.Entities;
-using Core.Entities.Ecommerce;
-using HotChocolate;
-using HotChocolate.Authorization;
-using Microsoft.Graph.Models;
 
 namespace API.GraphQl.ECommerce 
 {
     [ExtendObjectType("Query")]
     public class QueryEcom
     {
-        private readonly EcomProductService _productService;
-        //private readonly UserService _userService;
-
-        public QueryEcom(EcomProductService productService)// // Inject ProductService in constructor
+        [GraphQLName("GetUserLoginAsync")]
+        public async Task<string> GetEcomUserLoginAsync(
+             string email,
+             string password,
+             [Service] IUserServices userService) 
         {
-            _productService = productService;
-            // _userService = userService;Implement letter IMP
+            return await userService.GetUserLoginServiceAsync(email, password, "Customer");
         }
 
         [GraphQLName("GetEcomProductsAsync")]
-        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(List<string> category, int limit)
-    => await _productService.GetEcomProductsAsync(category, limit);
+        public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(
+            List<string> category,
+            int limit,
+            [Service] IEcomProductService productService) 
+        {
+            return await productService.GetEcomProductsAsync(category, limit);
+        }
 
         [GraphQLName("GetEcomProductByIdAsync")]
-        public async Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(int productId) => await _productService.GetEcomProductByIdAsync(productId);
+        public async Task<ServiceResponse<EcomProductModel>> GetEcomProductByIdAsync(
+            int productId,
+            [Service] IEcomProductService productService)
+        {
+            return await productService.GetEcomProductByIdAsync(productId);
+        }
 
-        //[Authorize]
         [GraphQLName("GetAvailableOffers")]
-        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(int productId) => await _productService.GetAvailableOffers(productId);
+        public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(
+            int productId,
+            [Service] IEcomProductService productService) 
+        {
+            return await productService.GetAvailableOffers(productId);
+        }
 
         [GraphQLName("GetSearchProductAsync")]
-        public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm) => await _productService.SearchProductAsync(searchTerm);
-
-
+        public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(
+            string searchTerm,
+            [Service] IEcomProductService productService) 
+        {
+            return await productService.SearchProductAsync(searchTerm);
+        }
     }
 }

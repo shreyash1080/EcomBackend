@@ -1,11 +1,4 @@
-﻿using Common.Response;
-using Core.Entities.AdminDashboard;
-using Core.Entities.Ecommerce;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Core.Entities.Ecommerce;
 
 namespace Core.Interfaces.Ecommerce
 {

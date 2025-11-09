@@ -1,4 +1,5 @@
 ﻿using API.GraphQl.Ecommerce.Orders.Types.InputType;
+using Application.Interfaces.ECommerce.Orders;
 using Application.Models.Ecommerce.Orders;
 using Application.Services.ECommerce.Orders;
 using Common.Response; // Import the input type
@@ -9,9 +10,9 @@ namespace API.GraphQl.Ecommerce.Orders.Types
     [ExtendObjectType(Name = "Mutation")]
     public class MutationOrder
     {
-        private readonly OrderServices _orderServices;
+        private readonly IOrderServices _orderServices;
 
-        public MutationOrder(OrderServices orderServices)
+        public MutationOrder(IOrderServices orderServices)
         {
             _orderServices = orderServices;
         }

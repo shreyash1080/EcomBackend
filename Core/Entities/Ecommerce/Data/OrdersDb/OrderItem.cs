@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
-
+// NOSONAR
 public partial class OrderItem
 {
     public long OrderItemId { get; set; }

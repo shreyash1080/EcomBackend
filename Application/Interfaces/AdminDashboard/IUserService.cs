@@ -1,4 +1,4 @@
-﻿using Application.Models.AdminDashboard;
+﻿using Application.Models;
 using Common.Response;
 using Core.Entities;
 using System;
@@ -11,7 +11,7 @@ namespace Application.Interfaces.AdminDashboard
 {
     public interface IUserService
     {
-        Task<QLResponseUserModel> AddUsersServiceAsync(UserModel user);
+        Task<ServiceResponse<ResponseUserModel>> AddUsersServiceAsync(UserModel user);
         Task<string> GetUserLoginServiceAsync(string email, string password);
 
     }

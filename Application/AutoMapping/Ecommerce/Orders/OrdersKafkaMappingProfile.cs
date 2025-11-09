@@ -1,7 +1,7 @@
 ﻿// In Application/AutoMapping/Orders/OrdersMappingProfile.cs (or a new KafkaMappingProfile.cs)
 using AutoMapper;
 using Core.Entities.Ecommerce.Data.OrdersDb; // Your Order entity
-using KafkaProducer.Models; // Your Kafka DTOs (OrderEvent, OrderItemDetail, etc.)
+using KafkaProducer.Avro.Generated; // Your Kafka DTOs (OrderEvent, OrderItemDetail, etc.)
 using System.Linq;
 
 namespace Application.AutoMapping.Orders

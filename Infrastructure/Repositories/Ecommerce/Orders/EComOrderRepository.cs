@@ -14,13 +14,13 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
             _ordersDbContext = ordersDbContext;
         }
 
-        public Task<Order> CreateOrderAsync(Order newOrder)
+        public async Task<Order> CreateOrderAsync(Order newOrder)
         {
             try
             {
                 _ordersDbContext.Orders.Add(newOrder);
-                _ordersDbContext.SaveChanges();
-                return Task.FromResult(newOrder);
+                await _ordersDbContext.SaveChangesAsync();
+                return newOrder;
             }
             catch (Exception ex)
             {

@@ -1,11 +1,10 @@
-﻿using Core.Entities.AdminDashboard;
-using Core.Entities.EcomAdmin;
+﻿using Core.Entities.EcomAdmin;
 using Core.Interfaces.EcomAdmin;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using System.Data;
 
-namespace Infrastructure.Repositories.EcomAdminRepository
+namespace Infrastructure.Repositories.EcomAdmin
 {
     public class EcomAdminRepository : IEcomAdminRepository
     {
@@ -43,8 +42,6 @@ namespace Infrastructure.Repositories.EcomAdminRepository
             {
                 await con.CloseAsync();
             }
-
         }
-
     }
 }
