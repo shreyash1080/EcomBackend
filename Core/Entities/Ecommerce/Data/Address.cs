@@ -12,8 +12,6 @@ public partial class Address
     [Key]
     public long AddressId { get; set; }
 
-    public long OrderId { get; set; }
-
     public long UserId { get; set; }
 
     [StringLength(100)]

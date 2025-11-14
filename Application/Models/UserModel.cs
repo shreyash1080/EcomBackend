@@ -20,6 +20,7 @@ namespace Application.Models
         public string? PhoneNumber { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
         public long? AddressId { get; set; }
+        public string? Role { get; set; } = "Customer";
         public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow;
     }
