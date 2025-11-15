@@ -6,73 +6,76 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-public class OrderConsumerService : BackgroundService
+namespace KafkaProducer.Consumer.Services
 {
-    private readonly ILogger<OrderConsumerService> _logger;
-    private readonly IKafkaConsumerFactory _consumerFactory;
-    private readonly IServiceScopeFactory _scopeFactory; // <-- Add this
-
-    public OrderConsumerService(
-        ILogger<OrderConsumerService> logger,
-        IKafkaConsumerFactory consumerFactory,
-        IServiceScopeFactory scopeFactory) // <-- Add this
+    public class OrderConsumerService : BackgroundService
     {
-        _logger = logger;
-        _consumerFactory = consumerFactory;
-        _scopeFactory = scopeFactory;
-    }
+        private readonly ILogger<OrderConsumerService> _logger;
+        private readonly IKafkaConsumerFactory _consumerFactory;
+        private readonly IServiceScopeFactory _scopeFactory; // <-- Add this
 
-    protected override async Task ExecuteAsync(CancellationToken cancellationToken)
-    {
-        _logger.LogInformation("Order Consumer Service is starting...");
-        string topicName = TopicNameEnum.CreateOrderTopic.GetEnumDescription();
-        if (string.IsNullOrEmpty(topicName))
+        public OrderConsumerService(
+            ILogger<OrderConsumerService> logger,
+            IKafkaConsumerFactory consumerFactory,
+            IServiceScopeFactory scopeFactory) // <-- Add this
         {
-            _logger.LogError("Kafka topic is not configured. Service stopping.");
-            return;
+            _logger = logger;
+            _consumerFactory = consumerFactory;
+            _scopeFactory = scopeFactory;
         }
 
-        await Task.Run(() =>
+        protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            using var consumer = _consumerFactory.CreateBuilder<string, OrderEvent>().Build();
-            consumer.Subscribe(topicName);
-            _logger.LogInformation($"Subscribed to topic: {topicName}");
-
-            try
+            _logger.LogInformation("Order Consumer Service is starting...");
+            string topicName = TopicNameEnum.CreateOrderTopic.GetEnumDescription();
+            if (string.IsNullOrEmpty(topicName))
             {
-                while (!cancellationToken.IsCancellationRequested)
+                _logger.LogError("Kafka topic is not configured. Service stopping.");
+                return;
+            }
+
+            await Task.Run(() =>
+            {
+                using var consumer = _consumerFactory.CreateBuilder<string, OrderEvent>().Build();
+                consumer.Subscribe(topicName);
+                _logger.LogInformation($"Subscribed to topic: {topicName}");
+
+                try
                 {
-                    var result = consumer.Consume(cancellationToken);
-                    if (result != null)
+                    while (!cancellationToken.IsCancellationRequested)
                     {
-                        _logger.LogInformation($"✅ Received order with key: {result.Message.Key}");
+                        var result = consumer.Consume(cancellationToken);
+                        if (result != null)
+                        {
+                            _logger.LogInformation($"✅ Received order with key: {result.Message.Key}");
 
-                        // --- FIX: Use IServiceScopeFactory to access DbContext safely ---
-                        using var scope = _scopeFactory.CreateScope();
-                        var dbContext = scope.ServiceProvider.GetRequiredService<OrdersContext>();
+                            // --- FIX: Use IServiceScopeFactory to access DbContext safely ---
+                            using var scope = _scopeFactory.CreateScope();
+                            var dbContext = scope.ServiceProvider.GetRequiredService<OrdersContext>();
 
-                        // Example: save something to OrdersContext
-                        // await dbContext.Orders.AddAsync(...);
-                        // await dbContext.SaveChangesAsync();
+                            // Example: save something to OrdersContext
+                            // await dbContext.Orders.AddAsync(...);
+                            // await dbContext.SaveChangesAsync();
 
-                        consumer.Commit(result);
+                            consumer.Commit(result);
+                        }
                     }
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogInformation("Consumer stopping due to cancellation.");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unhandled error in consumer loop.");
-            }
-            finally
-            {
-                consumer.Unsubscribe();
-                consumer.Close();
-                _logger.LogInformation("Kafka consumer unsubscribed and closed.");
-            }
-        }, cancellationToken);
+                catch (OperationCanceledException)
+                {
+                    _logger.LogInformation("Consumer stopping due to cancellation.");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unhandled error in consumer loop.");
+                }
+                finally
+                {
+                    consumer.Unsubscribe();
+                    consumer.Close();
+                    _logger.LogInformation("Kafka consumer unsubscribed and closed.");
+                }
+            }, cancellationToken);
+        }
     }
 }
