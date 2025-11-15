@@ -51,7 +51,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<OrderModel>
                 {
                     Data = null,
-                    Message = $"An error occurred while creating the order: {ex.Message}",
+                    Message = $"An error occurred while creating the order.",
                     Success = false
                 };
             }
@@ -73,7 +73,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<bool>
                 {
                     Data = false,
-                    Message = $"An error occurred while updating the order status: {ex.Message}",
+                    Message = $"An error occurred while updating the order status.",
                     Success = false
                 };
             }

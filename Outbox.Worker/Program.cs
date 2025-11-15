@@ -1,21 +1,13 @@
 using Confluent.SchemaRegistry;
 using KafkaProducer.Configuration;
 using KafkaProducer.Publisher;
-using Confluent.SchemaRegistry;
 using Microsoft.Extensions.Options;
 using Outbox.Worker;
 using Outbox.Worker.Config;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
-// --------------------------------------------------
-// 1. Load configuration (appsettings.json)
-// --------------------------------------------------
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-
-// --------------------------------------------------
-// 2. Register KafkaConfig (REQUIRED)
-// --------------------------------------------------
 builder.Services.Configure<KafkaConfig>(
     builder.Configuration.GetSection("Kafka")
 );
@@ -27,9 +19,11 @@ builder.Services.AddSingleton(sp =>
 
 builder.Services.AddSingleton<ISchemaRegistryClient>(sp =>
 {
+    var kafkaConfig = sp.GetRequiredService<KafkaConfig>();
+
     var config = new SchemaRegistryConfig
     {
-        Url = "http://localhost:8081"
+        Url = kafkaConfig.SchemaRegistryUrl,
     };
     return new CachedSchemaRegistryClient(config);
 });
@@ -37,21 +31,10 @@ builder.Services.AddSingleton<ISchemaRegistryClient>(sp =>
 builder.Services.AddSingleton<ITopicPublisher, TopicPublisher>();
 builder.Services.AddHostedService<OutboxPublisherWorker>();
 
-
-
-// --------------------------------------------------
-// 4. Bind Outbox settings section
-// --------------------------------------------------
+// Bind Outbox settings section
 builder.Services.Configure<OutboxSettings>(
     builder.Configuration.GetSection("Outbox")
 );
 
-// --------------------------------------------------
-// 5. Register Worker
-// --------------------------------------------------
-
-// --------------------------------------------------
-// 6. Build host and run
-// --------------------------------------------------
 var host = builder.Build();
 await host.RunAsync();

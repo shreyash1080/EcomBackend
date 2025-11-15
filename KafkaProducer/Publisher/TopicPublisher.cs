@@ -26,7 +26,7 @@ namespace KafkaProducer.Publisher
             //ProducerConfig is a configuration class for setting up a Kafka producer. It defines how the producer behaves, including Kafka broker settings, acknowledgments, and client identity.
             var config = new ProducerConfig
             {
-                BootstrapServers = "localhost:9093",//_kafkaConfig.BootstrapServers, /
+                BootstrapServers = _kafkaConfig.BootstrapServers,
                 ClientId = "graphql-producer"
 
             };

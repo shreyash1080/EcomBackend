@@ -69,7 +69,7 @@ namespace Outbox.Worker
             await conn.OpenAsync(ct).ConfigureAwait(false);
 
             var events = await conn.QueryAsync<OutboxEventRow>(@"
-                SELECT TOP (@BatchSize) *
+                SELECT TOP (@BatchSize) Id,Topic,Payload,AggregateId,Retries
                 FROM Outbox.OutboxEvents
                 WHERE Status = 0 AND Retries < @MaxRetries
                 ORDER BY CreatedAt",
@@ -84,15 +84,13 @@ namespace Outbox.Worker
                 try
                 {
                     var topicEnum = TopicResolver.Resolve(evt.Topic);
-
-
                     var dto = JsonConvert.DeserializeObject<OrderEventDto>(evt.Payload);
 
                     var messageValue = new OrderEvent
                     {
                         OrderId = dto.OrderId,
                         CustomerId = dto.CustomerId,
-                        OrderDate = dto.OrderDate ?? DateTime.UtcNow.ToString("o"), // ensure string, fallback if null
+                        OrderDate = dto.OrderDate ?? DateTime.UtcNow.ToString(), 
                         GrandTotal = dto.GrandTotal,
                         Items = dto.Items
                                     .Select(i => new OrderItemDetail
@@ -117,9 +115,7 @@ namespace Outbox.Worker
                         }
                     };
 
-
                     var key = evt.AggregateId;
-
                     bool published = await _topicPublisher
                         .TryPublishMessage(topicEnum, key, messageValue)
                         .ConfigureAwait(false);
