@@ -14,14 +14,12 @@ namespace Application.Services.ECommerce.Orders
     public class OrderServices : IOrderServices
     {
         private readonly IOrderRepository _repository;
-        private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
         private readonly ILogger<OrderServices> _logger;
 
-        public OrderServices(IOrderRepository repository, ITopicPublisher topicPublisher, IMapper mapper, ILogger<OrderServices> logger)
+        public OrderServices(IOrderRepository repository, IMapper mapper, ILogger<OrderServices> logger)
         {
             _repository = repository;
-            _topicPublisher = topicPublisher;
             _mapper = mapper;
             _logger = logger;
         }
@@ -40,14 +38,7 @@ namespace Application.Services.ECommerce.Orders
                 var resultModel = _mapper.Map<OrderModel>(createdEntity);
                 resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };         //Dev
                 resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };  //For Dev
-                var messageKey =createdEntity.OrderId;
-                var messageValue = _mapper.Map<OrderEvent>(createdEntity);
-
-                //Published so can we used effientily By - Notification, 
-                bool isPublished = await _topicPublisher.TryPublishMessage(TopicNameEnum.CreateOrderTopic,
-                                                                            messageKey,
-                                                                            messageValue);
-                _logger.LogInformation(isPublished ? "✅ Published" : "❌ Failed");
+  
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,
@@ -60,7 +51,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<OrderModel>
                 {
                     Data = null,
-                    Message = $"An error occurred while creating the order: {ex.Message}",
+                    Message = $"An error occurred while creating the order.",
                     Success = false
                 };
             }
@@ -82,7 +73,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<bool>
                 {
                     Data = false,
-                    Message = $"An error occurred while updating the order status: {ex.Message}",
+                    Message = $"An error occurred while updating the order status.",
                     Success = false
                 };
             }

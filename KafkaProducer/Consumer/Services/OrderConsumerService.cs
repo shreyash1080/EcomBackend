@@ -1,33 +1,32 @@
-﻿using Confluent.Kafka;
-using KafkaProducer.Configuration;
-using KafkaProducer.Consumer;
+﻿using Core.Entities.Ecommerce.Data.OrdersDb;
 using KafkaProducer.Avro.Generated;
+using KafkaProducer.Consumer;
 using KafkaProducer.Topic;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
-namespace API.BackgroundServices
+namespace KafkaProducer.Consumer.Services
 {
     public class OrderConsumerService : BackgroundService
     {
         private readonly ILogger<OrderConsumerService> _logger;
         private readonly IKafkaConsumerFactory _consumerFactory;
+        private readonly IServiceScopeFactory _scopeFactory; // <-- Add this
 
         public OrderConsumerService(
             ILogger<OrderConsumerService> logger,
-            IKafkaConsumerFactory consumerFactory)
+            IKafkaConsumerFactory consumerFactory,
+            IServiceScopeFactory scopeFactory) // <-- Add this
         {
             _logger = logger;
             _consumerFactory = consumerFactory;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Order Consumer Service is starting...");
-
             string topicName = TopicNameEnum.CreateOrderTopic.GetEnumDescription();
             if (string.IsNullOrEmpty(topicName))
             {
@@ -48,13 +47,16 @@ namespace API.BackgroundServices
                         var result = consumer.Consume(cancellationToken);
                         if (result != null)
                         {
-                            // Key is now string, not Avro object
                             _logger.LogInformation($"✅ Received order with key: {result.Message.Key}");
 
-                            // TODO: Process the message (e.g., save to DB)
-                            // ProcessOrder(result.Message.Value);
+                            // --- FIX: Use IServiceScopeFactory to access DbContext safely ---
+                            using var scope = _scopeFactory.CreateScope();
+                            var dbContext = scope.ServiceProvider.GetRequiredService<OrdersContext>();
 
-                            // Commit offset manually if EnableAutoCommit = false
+                            // Example: save something to OrdersContext
+                            // await dbContext.Orders.AddAsync(...);
+                            // await dbContext.SaveChangesAsync();
+
                             consumer.Commit(result);
                         }
                     }

@@ -1,5 +1,4 @@
-﻿using API.BackgroundServices;
-using Confluent.Kafka;
+﻿using Confluent.Kafka;
 using Confluent.SchemaRegistry;
 using KafkaProducer.Configuration;
 using KafkaProducer.Consumer;
@@ -15,8 +14,6 @@ using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Read the feature flag from appsettings.json
-bool useKafka = builder.Configuration.GetValue<bool>("Kafka:UseKafka");
 var _kafkaConfig = builder.Configuration.GetSection("Kafka").Get<KafkaConfig>();
 
 builder.Services.AddGraphQlServices();
@@ -46,7 +43,7 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-if (useKafka)
+if (_kafkaConfig.UseKafka)
 {
     // If Kafka is ON, register the real services.
     Console.WriteLine("✅ Kafka is enabled. Registering Kafka services...");
@@ -83,7 +80,7 @@ else
 var healthChecksBuilder = builder.Services.AddHealthChecks()
     .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5));
 
-if (useKafka)
+if (_kafkaConfig.UseKafka)
 {
     healthChecksBuilder.AddKafka(new ProducerConfig
     {

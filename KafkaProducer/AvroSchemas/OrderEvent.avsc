@@ -13,12 +13,13 @@
     },
     {
       "name": "OrderDate",
-      "type": "string"
-    }, // use string for DateTime
+      "type": [ "string", "null" ],
+      "default": null
+    }, 
     {
       "name": "GrandTotal",
       "type": "double"
-    }, // use double for decimal
+    }, 
     {
       "name": "Items",
       "type": {

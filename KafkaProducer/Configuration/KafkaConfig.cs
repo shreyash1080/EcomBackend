@@ -14,6 +14,7 @@ namespace KafkaProducer.Configuration
         public string SchemaRegistryUrl { get; set; } = string.Empty;
         public ProducerConfigSettings Producer { get; set; } = new();
         public ConsumerConfigSettings Consumer { get; set; } = new();
+        public bool UseKafka { get; set; }
     }
 
     public class ProducerConfigSettings
