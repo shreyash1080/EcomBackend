@@ -10,7 +10,6 @@ namespace Application.Models.Ecommerce.Users
     public class AddressModel
     {
         public long AddressId { get; set; }
-        public long OrderId { get; set; }
         public long UserId { get; set; }
         public string FirstName { get; set; } = null!;
         public string LastName { get; set; } = null!;
@@ -21,7 +20,7 @@ namespace Application.Models.Ecommerce.Users
         public string City { get; set; } = null!;
         public string State { get; set; } = null!;
         public string PostalCode { get; set; } = null!;
-        public string? Country { get; set; }
+        public string? Country { get; set; } = "India";
 
     }
 }

@@ -11,6 +11,7 @@ namespace Application.Interfaces.ECommerce.Users
     }
     public interface IEcomUserServices
     {
+        Task<ServiceResponse<List<AddressModel>>> GetUserAddressesAsync(long userId);
         Task<ServiceResponse<AddressModel>> AddAddressAsync(AddressModel address);
 
     }

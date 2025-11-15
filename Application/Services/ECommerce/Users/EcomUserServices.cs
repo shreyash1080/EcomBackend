@@ -25,6 +25,39 @@ namespace Application.Services.ECommerce.Users
             _logger = logger;
         }
 
+        public async Task<ServiceResponse<List<AddressModel>>> GetUserAddressesAsync(long userId)
+        {
+                       try
+            {
+                var addresses = await _ecomRepository.GetUserAddressesAsync(userId);
+                if (addresses == null || !addresses.Any())
+                {
+                    return new ServiceResponse<List<AddressModel>>
+                    {
+                        Data = null,
+                        Message = "No addresses found for the specified user.",
+                        Success = true
+                    };
+                }
+                var addressModels = _mapper.Map<List<AddressModel>>(addresses);
+                return new ServiceResponse<List<AddressModel>>
+                {
+                    Data = addressModels,
+                    Message = "User addresses fetched successfully.",
+                    Success = true
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ServiceResponse<List<AddressModel>>
+                {
+                    Data = null,
+                    Message = $"An error occurred: {ex.Message}",
+                    Success = false
+                };
+            }
+        }
+
         public async Task<ServiceResponse<AddressModel>> AddAddressAsync(AddressModel address)
         {
             try

@@ -12,6 +12,8 @@ namespace API.GraphQl.AdminDashboard.Types.InputType
             descriptor.Field(u => u.LastName).Description("The last name of the user.");
             descriptor.Field(u => u.CreatedAt).Description("The date and time when the user was created.");
             descriptor.Field(u => u.UpdatedAt).Description("The date and time when the user was last updated.");
+            descriptor.Field(u => u.PhoneNumber).Description("The Phone Number of the user.");
+            descriptor.Field(u => u.Role).Description("For Internal Use.");
         }
     }
 }

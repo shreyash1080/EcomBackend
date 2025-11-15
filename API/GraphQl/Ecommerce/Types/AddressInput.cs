@@ -10,10 +10,6 @@ namespace API.GraphQl.Ecommerce.Types
 
             descriptor.Field(t => t.AddressId).Ignore();
 
-            descriptor.Field(t => t.OrderId)
-                .Type<NonNullType<IdType>>()
-                .Description("The ID of the order associated with this address.");
-
             descriptor.Field(t => t.UserId)
                 .Type<NonNullType<IdType>>()
                 .Description("The ID of the user associated with this address.");
@@ -54,9 +50,7 @@ namespace API.GraphQl.Ecommerce.Types
                 .Type<NonNullType<StringType>>()
                 .Description("Postal code.");
 
-            descriptor.Field(t => t.Country)
-                .Type<StringType>()
-                .Description("Country (optional).");
+            descriptor.Field(t => t.Country).Ignore();
         }
     }
 }
