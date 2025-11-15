@@ -1,9 +1,12 @@
 using Dapper;
+using KafkaProducer.Avro.Generated;
 using KafkaProducer.Publisher;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Outbox.Worker.Config;
 using Outbox.Worker.Helpers;
+using Outbox.Worker.Model;
 
 namespace Outbox.Worker
 {
@@ -82,7 +85,38 @@ namespace Outbox.Worker
                 {
                     var topicEnum = TopicResolver.Resolve(evt.Topic);
 
-                    var messageValue = EventPayloadMapper.MapPayload(evt.EventType, evt.Payload);
+
+                    var dto = JsonConvert.DeserializeObject<OrderEventDto>(evt.Payload);
+
+                    var messageValue = new OrderEvent
+                    {
+                        OrderId = dto.OrderId,
+                        CustomerId = dto.CustomerId,
+                        OrderDate = dto.OrderDate ?? DateTime.UtcNow.ToString("o"), // ensure string, fallback if null
+                        GrandTotal = dto.GrandTotal,
+                        Items = dto.Items
+                                    .Select(i => new OrderItemDetail
+                                    {
+                                        ProductId = i.ProductId,
+                                        Quantity = i.Quantity,
+                                        UnitPrice = i.UnitPrice
+                                    })
+                                    .ToList(), 
+                        ShippingAddress = new ShippingAddressInfo
+                        {
+                            FirstName = dto.ShippingAddress.FirstName,
+                            LastName = dto.ShippingAddress.LastName,
+                            Email = dto.ShippingAddress.Email,
+                            Phone = dto.ShippingAddress.Phone,
+                            AddressLine1 = dto.ShippingAddress.AddressLine1,
+                            AddressLine2 = dto.ShippingAddress.AddressLine2,
+                            City = dto.ShippingAddress.City,
+                            State = dto.ShippingAddress.State,
+                            PostalCode = dto.ShippingAddress.PostalCode,
+                            Country = dto.ShippingAddress.Country
+                        }
+                    };
+
 
                     var key = evt.AggregateId;
 
