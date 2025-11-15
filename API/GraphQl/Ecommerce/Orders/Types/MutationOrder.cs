@@ -10,17 +10,13 @@ namespace API.GraphQl.Ecommerce.Orders.Types
     [ExtendObjectType(Name = "Mutation")]
     public class MutationOrder
     {
-        private readonly IOrderServices _orderServices;
 
-        public MutationOrder(IOrderServices orderServices)
+        public async Task<ServiceResponse<OrderModel>> CreateOrderAsync(
+              OrderModel orderInput,
+              [Service] IOrderServices orderServices) // <-- This is the fix
         {
-            _orderServices = orderServices;
-        }
-
-        public async Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel orderInput)
-        {
-
-            return await _orderServices.CreateOrderAsync(orderInput);
+            // Now you are using the correctly-scoped service
+            return await orderServices.CreateOrderAsync(orderInput);
         }
     }
 }

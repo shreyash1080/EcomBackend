@@ -1,5 +1,4 @@
-﻿using API.BackgroundServices;
-using Confluent.Kafka;
+﻿using Confluent.Kafka;
 using Confluent.SchemaRegistry;
 using KafkaProducer.Configuration;
 using KafkaProducer.Consumer;

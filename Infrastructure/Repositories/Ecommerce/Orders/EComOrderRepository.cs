@@ -1,101 +1,104 @@
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce.Orders;
-using Dapper;
-using Microsoft.Data.SqlClient;
+using KafkaProducer.Topic;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 
 namespace Infrastructure.Repositories.Ecommerce.Orders
 {
     public class EComOrderRepository : IOrderRepository
     {
-        private readonly OrdersDbContext _ordersDbContext;
-        private readonly string _connectionString;
+        private readonly OrdersContext _ordersContext;
 
-
-        public EComOrderRepository(OrdersDbContext ordersDbContext, IConfiguration config)
+        public EComOrderRepository(OrdersContext ordersContext)
         {
-            _ordersDbContext = ordersDbContext;
-            _connectionString = ordersDbContext.Database.GetConnectionString()!;
+            _ordersContext = ordersContext;
         }
 
         public async Task<Order> CreateOrderAsync(Order newOrder)
         {
-            using var conn = new SqlConnection(_connectionString);
-            await conn.OpenAsync();
-
-            using var tx = conn.BeginTransaction();
-
             try
             {
-                // (1) Insert Order via Dapper
-                long orderId = await conn.ExecuteScalarAsync<long>(@"
-            INSERT INTO Orders (CustomerId, OrderDate, OrderStatusId, PaymentMethodId,
-                                PaymentStatusId, ShippingAmount, ShippingMethod, TrackingNumber, Notes)
-            OUTPUT INSERTED.OrderId
-            VALUES (@CustomerId, SYSUTCDATETIME(), @OrderStatusId, @PaymentMethodId,
-                    @PaymentStatusId, @ShippingAmount, @ShippingMethod, @TrackingNumber, @Notes)",
-                    new
-                    {
-                        newOrder.CustomerId,
-                        newOrder.OrderStatusId,
-                        newOrder.PaymentMethodId,
-                        newOrder.PaymentStatusId,
-                        newOrder.ShippingAmount,
-                        newOrder.ShippingMethod,
-                        newOrder.TrackingNumber,
-                        newOrder.Notes
-                    },
-                    tx);
+                newOrder.OrderDate = DateTime.UtcNow;
 
-                newOrder.OrderId = orderId;
+                await _ordersContext.Orders.AddAsync(newOrder);
 
-                // (2) Insert Outbox
                 var eventId = Guid.NewGuid();
-                var payloadJson = JsonConvert.SerializeObject(new
+                var outboxPayload = new
                 {
                     eventId,
-                    eventType = "OrderPlaced",
+                    eventType = "OrderCreated",
                     occurredAt = DateTime.UtcNow,
                     order = new
                     {
-                        orderId,
-                        newOrder.CustomerId,
-                        items = newOrder.OrderItems.Select(x => new {
-                            x.ProductId,
-                            x.Quantity,
-                            Price = x.UnitPrice
-                        }),
-                        totalAmount = newOrder.OrderItems.Sum(x => x.UnitPrice * x.Quantity),
-                        shippingMethod = newOrder.ShippingMethod,
-                        shippingAmount = newOrder.ShippingAmount,
-                        paymentStatus = newOrder.PaymentStatusId
+                        customerId = newOrder.CustomerId,
+                        orderDate = newOrder.OrderDate,
+                        items = newOrder.OrderItems?.Select(i => new
+                        {
+                            i.ProductId,
+                            i.Quantity,
+                            i.UnitPrice,
+                            discount = i.DiscountAmount,
+                            tax = i.TaxAmount
+                        }).ToList(),
+                        addresses = newOrder.OrderAddresses?.Select(a => new
+                        {
+                            a.FirstName,
+                            a.LastName,
+                            a.Email,
+                            a.Phone,
+                            a.AddressLine1,
+                            a.AddressLine2,
+                            a.City,
+                            a.State,
+                            a.PostalCode,
+                            a.Country
+                        }).ToList(),
+                        paymentStatus = newOrder.PaymentStatusId,
+                        newOrder.ShippingMethod,
+                        newOrder.ShippingAmount
                     }
-                });
+                };
 
+                string payloadJson = JsonConvert.SerializeObject(outboxPayload);
 
-                await conn.ExecuteAsync(@"
-            INSERT INTO Outbox.OutboxEvents
-            (EventId, AggregateType, AggregateId, EventType, Payload, Topic, PartitionKey, Status)
-            VALUES (@EventId, 'Order', @OrderId, 'OrderPlaced', @Payload, 'order.placed.evt', @CustomerId, 0)",
-                    new
-                    {
-                        EventId = eventId,
-                        OrderId = orderId,
-                        Payload = payloadJson,
-                        CustomerId = newOrder.CustomerId
-                    },
-                    tx);
+                var outboxEvent = new OutboxEvent
+                {
+                    EventId = eventId,
+                    AggregateType = "Order",
+                    AggregateId = "0",
+                    EventType = "OrderCreated",
+                    Payload = payloadJson,
+                    Topic = TopicNameEnum.CreateOrderTopic.GetEnumDescription(),
+                    PartitionKey = "0",
+                    CreatedAt = DateTime.UtcNow
+                };
 
-                tx.Commit();
+                await _ordersContext.OutboxEvents.AddAsync(outboxEvent);
 
-                return newOrder;
+                // Save changes BEFORE setting AggregateId (EF will generate the OrderId)
+                await _ordersContext.SaveChangesAsync();
+
+                outboxEvent.AggregateId = newOrder.OrderId.ToString();
+                outboxEvent.PartitionKey = newOrder.OrderId.ToString();
+
+                await _ordersContext.SaveChangesAsync();
+
+                // Detach and return the saved order
+                var savedOrderId = newOrder.OrderId;
+                var detachedOrder = await _ordersContext.Orders
+                    .AsNoTracking()
+                    .Include(o => o.OrderItems)
+                    .Include(o => o.OrderAddresses)
+                    .Include(o => o.OrderStatus)
+                    .Include(o => o.PaymentMethod)
+                    .Include(o => o.PaymentStatus)
+                    .FirstOrDefaultAsync(o => o.OrderId == savedOrderId);
+
+                return detachedOrder;
             }
             catch (Exception)
             {
-                tx.Rollback();
                 throw;
             }
         }
@@ -104,15 +107,10 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
         {
             try
             {
-                var order = await _ordersDbContext.Orders.FindAsync(orderId);
-
-                if (order == null)
-                {
-                    return false;
-                }
+                var order = await _ordersContext.Orders.FindAsync(orderId);
+                if (order == null) return false;
 
                 order.OrderStatusId = (byte)newOrderStatusId;
-
 
                 var historyRecord = new OrderStatusHistory
                 {
@@ -120,17 +118,17 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
                     OrderStatusId = (byte)newOrderStatusId,
                     StatusDate = DateTime.UtcNow,
                     ChangedBy = changedBy,
-                    Notes = $"Status updated."
+                    Notes = "Status updated."
                 };
-                _ordersDbContext.OrderStatusHistories.Add(historyRecord);
 
-                await _ordersDbContext.SaveChangesAsync();
+                await _ordersContext.OrderStatusHistories.AddAsync(historyRecord);
+                await _ordersContext.SaveChangesAsync();
+
                 return true;
             }
             catch (Exception ex)
             {
                 throw new Exception("An error occurred while updating the order status.", ex);
-                //Logger
             }
         }
     }
