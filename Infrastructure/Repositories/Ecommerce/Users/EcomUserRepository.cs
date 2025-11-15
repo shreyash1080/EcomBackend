@@ -19,13 +19,35 @@ namespace Infrastructure.Repositories.Ecommerce.Users
         {
             try
             {
-                await _usersContext.Addresses.AddAsync(address);
+                //Check No of Addresses for User if more than 5 then throw exception
+                var userAddressCount = await _usersContext.Addresses
+                    .CountAsync(a => a.UserId == address.UserId);
+                if (userAddressCount >= 3)
+                {
+                    throw new Exception("User cannot have more than 3 addresses.");
+                }
+
+                 await _usersContext.Addresses.AddAsync(address);
                 _usersContext.SaveChanges();
                 return address;
             }
             catch (Exception ex)
             {
                 throw new Exception("An error occurred while creating the order.", ex);
+            }
+        }
+
+        public async Task<List<Address>> GetUserAddressesAsync(long userId)
+        {
+            try
+            {
+                return await _usersContext.Addresses
+                    .Where(a => a.UserId == userId)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("An error occurred while retrieving user addresses.", ex);
             }
         }
     }

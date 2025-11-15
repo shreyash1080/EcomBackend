@@ -2,6 +2,7 @@
 using Application.Models.Ecommerce;
 using Application.Interfaces.ECommerce.Users;
 using Common.Response;
+using Application.Models.Ecommerce.Users;
 
 namespace API.GraphQl.ECommerce 
 {
@@ -48,6 +49,13 @@ namespace API.GraphQl.ECommerce
             [Service] IEcomProductService productService) 
         {
             return await productService.SearchProductAsync(searchTerm);
+        }
+
+        [GraphQLName("GetUserAddressesAsync")]
+        public async Task<ServiceResponse<List<AddressModel>>> GetUserAddressesAsync(long userId,
+            [Service] IEcomUserServices ecomUserService)
+        {
+            return await ecomUserService.GetUserAddressesAsync(userId);
         }
     }
 }
