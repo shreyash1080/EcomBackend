@@ -3,9 +3,12 @@
 namespace Core.Interfaces.Ecommerce.Orders
 {
     public interface IOrderRepository
-    {    
-        Task<Order> CreateOrderAsync(Order newOrder);
+    {
+        Task<int> GetStockQuantityAsync(long productId);
+        Task<Order> CreateOrderWithOutboxAsync(Order newOrder, OutboxEvent outboxEvent);
 
         Task<bool> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);
+        Task DecreaseStockAsync(long productId, int quantity);
+        Task<int> GetOrderStatusAsync(long orderId);
     }
 }

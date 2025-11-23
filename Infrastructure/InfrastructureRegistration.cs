@@ -6,6 +6,7 @@ using Core.Interfaces.EcomAdmin;
 using Core.Interfaces.Ecommerce;
 using Core.Interfaces.Ecommerce.Orders;
 using Core.Interfaces.Ecommerce.Users;
+using Core.Interfaces.ECommerce.InventoryService;
 using Infrastructure.Migrations;
 using Infrastructure.Repositories;
 using Infrastructure.Repositories.AdminDashboard;
@@ -13,10 +14,16 @@ using Infrastructure.Repositories.EcomAdmin;
 using Infrastructure.Repositories.Ecommerce;
 using Infrastructure.Repositories.Ecommerce.Orders;
 using Infrastructure.Repositories.Ecommerce.Users;
-using Microsoft.AspNetCore.Builder;
+using Infrastructure.Service.InventoryLockService;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RedLockNet;
+using RedLockNet.SERedis;
+using RedLockNet.SERedis.Configuration;
+using StackExchange.Redis;
+using System.Collections.Generic;
+using System.Net;
 
 namespace Infrastructure
 {
@@ -25,23 +32,35 @@ namespace Infrastructure
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
             string defaultConn = configuration.GetConnectionString("DefaultConnection")!;
-            string ecomAdminConn = configuration.GetConnectionString("EcomAdminDbConnection")!;
             string orderConn = configuration.GetConnectionString("OrderDbconnection")!;
             string userConn = configuration.GetConnectionString("EcomUserDbConnection")!;
-
+            string ecomAdminConn = configuration.GetConnectionString("EcomAdminDbConnection")!;
 
             services.AddDbContext<OrdersContext>(options => options.UseSqlServer(orderConn));
             services.AddDbContext<UsersContext>(options => options.UseSqlServer(userConn));
 
-
             services.AddScoped<IProductRepository>(provider => new ProductRepository(defaultConn));
             services.AddScoped<IEcomProductRepository>(provider => new EComProductRepository(defaultConn));
             services.AddScoped<IEcomAdminRepository>(provider => new EcomAdminRepository(ecomAdminConn));
-
             services.AddScoped<IOrderRepository, EComOrderRepository>();
-
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IEcomUserRepository, EcomUserRepository>();
+
+            var redisSection = configuration.GetSection("RedisSettings");
+            var redisUrl = redisSection.GetValue<string>("Url") ?? "localhost:6379";
+
+            var configOptions = ConfigurationOptions.Parse(redisUrl);
+            configOptions.AbortOnConnectFail = false;
+            services.AddSingleton<IConnectionMultiplexer>(sp =>
+                ConnectionMultiplexer.Connect(configOptions));
+
+            var endPoints = new List<RedLockEndPoint>
+            {
+                new DnsEndPoint(redisUrl.Split(':')[0], int.Parse(redisUrl.Split(':')[1]))
+            };
+            services.AddSingleton<IDistributedLockFactory>(sp => RedLockFactory.Create(endPoints));
+
+            services.AddSingleton<IInventoryLockService, InventoryLockService>();
 
             MigrationService.RunMigrations(defaultConn);
 

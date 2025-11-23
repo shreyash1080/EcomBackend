@@ -5,10 +5,8 @@ using AutoMapper;
 using Common.Response;
 using Core.Entities.AdminDashboard;
 using Core.Interfaces.AdminDashboard;
+using Core.Interfaces.ECommerce.InventoryService;
 using KafkaProducer.Publisher;
-using KafkaProducer.Topic;
-using Microsoft.Graph.Security.MicrosoftGraphSecurityRunHuntingQuery;
-using System.Globalization;
 
 namespace Application.Services.AdminDashboard
 {
@@ -17,13 +15,17 @@ namespace Application.Services.AdminDashboard
         private readonly IProductRepository _repository;
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
+        private readonly IInventoryLockService _inventoryLock;
 
 
-        public ProductService(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper)
+
+        public ProductService(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper, IInventoryLockService inventoryLockService)
         {
             _repository = repository;
             _topicPublisher = topicPublisher;
             _mapper = mapper;
+            _inventoryLock = inventoryLockService;
+
         }
 
         public async Task<List<ProductModel>> GetProductsAsync(int UserId)
@@ -45,13 +47,14 @@ namespace Application.Services.AdminDashboard
                 var savedProduct = await _repository.AddProductAsync(product);
 
 
-                       bool isPublished = await _topicPublisher.TryPublishMessage(
-                    TopicNameEnum.AddProductTopic,
-                    savedProduct.Id,
-                    savedProduct
-                );
 
-                Console.WriteLine(isPublished ? "✅ Published" : "❌ Failed");
+                if (savedProduct != null && savedProduct.Id.HasValue && savedProduct.Stock.HasValue)
+                {
+                    // Ensure Redis is updated before returning "Success"
+                    await _inventoryLock.SetInitialStockAsync(savedProduct.Id.Value, savedProduct.Stock.Value);
+                }
+
+
 
                 if (savedProduct == null)
                 {
@@ -101,6 +104,12 @@ namespace Application.Services.AdminDashboard
                 // Call the repository to update and get the updated product
                 var updatedProduct = await _repository.UpdateProductRepositoryAsync(_mapper.Map<Product>(productModel));
 
+                if (updatedProduct != null && updatedProduct.Id.HasValue && updatedProduct.Stock.HasValue)
+                {
+                    // SYNC REDIS WITH NEW STOCK
+                    await _inventoryLock.SetInitialStockAsync(updatedProduct.Id.Value, updatedProduct.Stock.Value);
+                }
+
                 if (updatedProduct == null)
                 {
                     return new ServiceResponse<UpdateProductModel>
@@ -138,10 +147,17 @@ namespace Application.Services.AdminDashboard
             {
                 if (productId == null)
                 {
-                    throw new ArgumentException("Product ID cannot be null.");
+                    return new ServiceResponse<string>
+                    {
+                        Success = true,
+                        Message = $"Product with Id {productId} not exists",
+                        Data = null
+                    };
                 }
 
                 // Delete the product using the repository
+                //Only delete if satiesfies conditions like no pending orders etc can be handled in repository
+
                 var deletedProduct = await _repository.DeleteProductAsync(productId);
 
                 if (deletedProduct == null)

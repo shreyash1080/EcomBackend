@@ -11,6 +11,7 @@ using System.Text;
 using API.GraphQl;
 using Application;
 using Infrastructure;
+using KafkaProducer.Consumer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,8 +41,8 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 
 // === Register all your dependencies in two clean lines ===
 //Application and Infrastructure layers dependency injection
-builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddApplicationServices();
 
 if (_kafkaConfig.UseKafka)
 {
@@ -88,6 +89,8 @@ if (_kafkaConfig.UseKafka)
         ClientId = "graphql-producer"
     }, timeout: TimeSpan.FromSeconds(10));
 }
+
+
 
 // CORS policy
 builder.Services.AddCors(options =>

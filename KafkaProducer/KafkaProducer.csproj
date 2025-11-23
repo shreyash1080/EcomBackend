@@ -6,6 +6,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+	<ItemGroup>
+	  <Compile Remove="Models\Generated\**" />
+	  <EmbeddedResource Remove="Models\Generated\**" />
+	  <None Remove="Models\Generated\**" />
+	</ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Chr.Avro" Version="10.7.0" />
     <PackageReference Include="Chr.Avro.Confluent" Version="10.7.0" />
@@ -21,10 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Models\Generated\" />
   </ItemGroup>
 
 </Project>

@@ -1,13 +1,17 @@
 ﻿using Application.Interfaces.ECommerce.Orders;
 using Application.Models.Ecommerce.Orders;
+using Application.Services; // Namespace where IInventoryLockService is
 using AutoMapper;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce.Orders;
-using  KafkaProducer.Avro.Generated;
-using KafkaProducer.Publisher;
+using Core.Interfaces.ECommerce.InventoryService;
+using KafkaProducer.Avro.Generated; // For Avro classes
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using StackExchange.Redis;
+using Order = Core.Entities.Ecommerce.Data.OrdersDb.Order;
 
 namespace Application.Services.ECommerce.Orders
 {
@@ -16,29 +20,96 @@ namespace Application.Services.ECommerce.Orders
         private readonly IOrderRepository _repository;
         private readonly IMapper _mapper;
         private readonly ILogger<OrderServices> _logger;
+        private readonly IInventoryLockService _inventoryLock; // The RedLock Service
+        private readonly IDatabase _redisDb; // Used ONLY for seeding cache misses
 
-        public OrderServices(IOrderRepository repository, IMapper mapper, ILogger<OrderServices> logger)
+        public OrderServices(IOrderRepository repository,IMapper mapper,ILogger<OrderServices> logger,IInventoryLockService inventoryLock,IConnectionMultiplexer redisMux)
         {
             _repository = repository;
             _mapper = mapper;
             _logger = logger;
+            _inventoryLock = inventoryLock;
+            _redisDb = redisMux.GetDatabase();
         }
+
         public async Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel newOrderModel)
         {
+            // 1. Prepare the Data Structure for Locking (Dict<ProductId, Quantity>)
+            var itemsToLock = newOrderModel.OrderItems.ToDictionary(
+                x => x.ProductId.ToString(),
+                x => x.Quantity
+            );
+
             try
             {
+                // --- STEP A: REDIS SEEDING (Cache Miss Pattern) ---
+                // Before we lock, we must ensure Redis knows about these products.
+                // If a key is missing, RedLock might behave unexpectedly or we can't check stock.
+                foreach (var item in itemsToLock)
+                {
+                    string redisKey = $"product:{item.Key}:stock";
+
+                    // "Lazy Loading": If Redis doesn't have the key, go get it from SQL.
+                    if (!await _redisDb.KeyExistsAsync(redisKey))
+                    {
+                        _logger.LogInformation($"Redis Key missing for {item.Key}. Fetching from database...");
+
+                        // Fetch strictly from Database
+                        int realStock = await _repository.GetStockQuantityAsync(long.Parse(item.Key));
+
+                        // Seed Redis (24h expiry to keep it fresh but persistent during the day)
+                        await _redisDb.StringSetAsync(redisKey, realStock, TimeSpan.FromHours(24));
+                    }
+                }
+
+                // --- STEP B: ATOMIC BULK LOCK (RedLock) ---
+                // This tries to lock ALL items. If successful, it decrements stock.
+                // If it returns true, we "physically" hold the inventory.
+                bool isReserved = await _inventoryLock.TryReserveBulkStockAsync(itemsToLock);
+
+                if (!isReserved)
+                {
+                    return new ServiceResponse<OrderModel>
+                    {
+                        Success = false,
+                        Message = $"Order Failed: Currently ",
+                        Data = null
+                    };
+                }
+
+                // --- STEP C: PREPARE SQL DATA ---
                 var orderEntity = _mapper.Map<Order>(newOrderModel);
                 orderEntity.TrackingNumber = Guid.NewGuid().ToString();
+                orderEntity.OrderStatusId = 1; // Pending
+                orderEntity.PaymentStatusId = 1; // Pending
+                orderEntity.PaymentMethodId = 1; // e.g., Credit Card
 
-                orderEntity.OrderStatusId = 1;//Pending
-                orderEntity.PaymentStatusId = 1;//Pending will fix this later when payment gateway is integrated
-                orderEntity.PaymentMethodId = 1;//Credit Card will fix this later when payment gateway is integrated
-                var createdEntity = await _repository.CreateOrderAsync(orderEntity);
-               
+                // Prepare the Outbox Event (Service Logic)
+                var orderPayload = MapToAvroPayload(orderEntity);
+                string payloadJson = JsonConvert.SerializeObject(orderPayload);
+
+                var outboxEvent = new OutboxEvent
+                {
+                    EventId = Guid.NewGuid(),
+                    AggregateType = "Order",
+                    AggregateId = "0", // Will be replaced by Repo with real ID
+                    EventType = "OrderCreated",
+                    Payload = payloadJson,
+                    Topic = TopicNameEnum.CreateOrderTopic.GetEnumDescription(),
+                    PartitionKey = "0",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                // --- STEP D: SAVE TO DB (The Transaction) ---
+                // This saves Order + Outbox in one SQL Transaction
+                var createdEntity = await _repository.CreateOrderWithOutboxAsync(orderEntity, outboxEvent);
+
+                // --- STEP E: RESPONSE ---
                 var resultModel = _mapper.Map<OrderModel>(createdEntity);
-                resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };         //Dev
-                resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };  //For Dev
-  
+                // Manually map status names since Entity might only have IDs loaded
+                resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };
+                resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };
+
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,
@@ -48,14 +119,22 @@ namespace Application.Services.ECommerce.Orders
             }
             catch (Exception ex)
             {
+                // --- CRITICAL ROLLBACK ---
+                // If SQL crashed (db down, timeout, constraints), we MUST undo the Redis change.
+                // Otherwise, stock is lost forever.
+                _logger.LogError(ex, "SQL Save failed. Releasing Redis Stock.");
+
+                await _inventoryLock.ReleaseBulkStockAsync(itemsToLock);
+
                 return new ServiceResponse<OrderModel>
                 {
                     Data = null,
-                    Message = $"An error occurred while creating the order.",
+                    Message = "An error occurred while creating the order. Please try again.",
                     Success = false
                 };
             }
         }
+
         public async Task<ServiceResponse<bool>> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy)
         {
             try
@@ -77,6 +156,36 @@ namespace Application.Services.ECommerce.Orders
                     Success = false
                 };
             }
+        }
+
+        // Helper to keep the main method clean
+        private OrderEvent MapToAvroPayload(Order newOrder)
+        {
+            return new OrderEvent
+            {
+                OrderId = 0, // Placeholder
+                CustomerId = newOrder.CustomerId,
+                OrderDate = DateTime.UtcNow.ToString("o"),
+                GrandTotal = (double)newOrder.OrderItems.Sum(x => x.UnitPrice * x.Quantity),
+                Items = newOrder.OrderItems?.Select(i => new OrderItemDetail
+                {
+                    ProductId = i.ProductId,
+                    Quantity = i.Quantity,
+                    UnitPrice = (double)i.UnitPrice
+                }).ToList() ?? new List<OrderItemDetail>(),
+                ShippingAddress = newOrder.OrderAddresses?.Select(a => new ShippingAddressInfo
+                {
+                    FirstName = a.FirstName,
+                    LastName = a.LastName,
+                    Email = a.Email,
+                    Phone = a.Phone,
+                    AddressLine1 = a.AddressLine1,
+                    City = a.City,
+                    State = a.State,
+                    PostalCode = a.PostalCode,
+                    Country = a.Country
+                }).FirstOrDefault()
+            };
         }
     }
 }
