@@ -1,4 +1,5 @@
 ﻿using Core.Entities.Ecommerce.data;
+using Core.Entities.Ecommerce.Data;
 
 namespace Core.Interfaces.Ecommerce.Users
 {

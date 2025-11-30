@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Core.Entities.Ecommerce.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Entities.Ecommerce.data;

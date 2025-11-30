@@ -15,6 +15,8 @@ namespace Core.Interfaces.AdminDashboard
         Task<Product> UpdateProductRepositoryAsync(Product productModel);
 
         Task<ProductImage> AddProductImageAsync(ProductImage productImage);
+
+        Task<int> GetSellerIdByProductIdAsync(long productId);
     }
 
 }

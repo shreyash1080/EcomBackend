@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Core.Entities.Ecommerce.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Entities.Ecommerce.data;

@@ -16,6 +16,7 @@ namespace API.GraphQl.Ecommerce.Orders.Types.InputType
             descriptor.Field(f => f.UnitPrice).Type<NonNullType<DecimalType>>(); 
             descriptor.Field(f => f.DiscountAmount).Type<DecimalType>().DefaultValue(0.0m);
             descriptor.Field(f => f.TaxAmount).Type<DecimalType>().DefaultValue(0.0m);
+
             // === Fields Client MUST NOT Send ===
             descriptor.Ignore(f => f.OrderItemId);
             descriptor.Ignore(f => f.OrderId);

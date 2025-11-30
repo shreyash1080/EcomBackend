@@ -7,6 +7,7 @@ using KafkaProducer.Avro.Generated;
 using Microsoft.Data.SqlClient; // Required for Raw SQL
 using Microsoft.Extensions.Configuration; // To get Connection String
 using System.Data;
+using Core.Entities.Ecommerce.data;
 
 namespace Infrastructure.Repositories.Ecommerce.Orders
 {
@@ -92,6 +93,10 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
             try
             {
                 newOrder.OrderDate = DateTime.UtcNow;
+                foreach (var item in newOrder.OrderItems)
+                {
+                    item.SellerId = await GetSellerIdByProductIdAsync(item.ProductId);
+                }
 
                 // 1. Save Order
                 await _ordersContext.Orders.AddAsync(newOrder);
@@ -131,6 +136,25 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        private async Task<int?> GetSellerIdByProductIdAsync(long productId)
+        {
+            var query = "SELECT UserId FROM [ProductDb].[dbo].[Products] WHERE Id = @Id";
+            var con = new SqlConnection(_connectionString);
+            await con.OpenAsync();
+            using (var command = new SqlCommand(query, con))
+            {
+                command.Parameters.Add(new SqlParameter("@Id", productId));
+                var result = await command.ExecuteScalarAsync();
+                if (result != null && result != DBNull.Value)
+                {
+                    return Convert.ToInt32(result);
+                }
+                return null; 
+            }
+
+
         }
 
         public async Task<bool> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy)
@@ -174,5 +198,14 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
             return statusId;
         }
 
+        public async Task<IEnumerable<Order>> GetOrdersBySeller(int sellerId, int[] whitelistStatuses)
+        {
+            return await _ordersContext.Orders
+                                     .Include(o => o.OrderItems)
+                                     .Include(o => o.OrderAddresses)
+                                     .Where(o => o.OrderItems.Any(i => i.SellerId == sellerId))
+                                     .Where(o => whitelistStatuses.Contains(o.OrderStatusId))
+                                     .ToListAsync();
+        }
     }
 }

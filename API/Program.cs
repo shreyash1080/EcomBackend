@@ -1,17 +1,18 @@
-﻿using Confluent.Kafka;
+﻿using API.GraphQl;
+using Application;
+using Confluent.Kafka;
 using Confluent.SchemaRegistry;
+using Infrastructure;
 using KafkaProducer.Configuration;
 using KafkaProducer.Consumer;
+using KafkaProducer.Consumer.Services;
 using KafkaProducer.Publisher;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using API.GraphQl;
-using Application;
-using Infrastructure;
-using KafkaProducer.Consumer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +91,10 @@ if (_kafkaConfig.UseKafka)
     }, timeout: TimeSpan.FromSeconds(10));
 }
 
+//SignalR
+builder.Services.AddSignalR();
+//(Creates the WebSocket route)
+
 
 
 // CORS policy
@@ -107,10 +112,15 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+
 app.UseRouting();
 app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapGraphQL();
+
+app.MapHub<API.Hubs.SellerHub>("/hubs/seller");
+
+
 app.Run();

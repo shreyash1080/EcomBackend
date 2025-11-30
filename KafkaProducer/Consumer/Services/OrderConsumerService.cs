@@ -6,6 +6,8 @@ using KafkaProducer.Topic;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.SignalR.Client;
+using Core.Interfaces.AdminDashboard;
 
 namespace KafkaProducer.Consumer.Services
 {
@@ -14,6 +16,7 @@ namespace KafkaProducer.Consumer.Services
         private readonly ILogger<OrderConsumerService> _logger;
         private readonly IKafkaConsumerFactory _consumerFactory;
         private readonly IServiceScopeFactory _scopeFactory;
+        private HubConnection _hubConnection;
 
         public OrderConsumerService(
             ILogger<OrderConsumerService> logger,
@@ -36,6 +39,21 @@ namespace KafkaProducer.Consumer.Services
                 return;
             }
 
+            _hubConnection = new HubConnectionBuilder()
+            .WithUrl("http://localhost:8080/hubs/seller") // Ensure port matches your API
+            .WithAutomaticReconnect()
+            .Build();
+
+            try
+            {
+                await _hubConnection.StartAsync();
+                _logger.LogInformation("✅ Consumer connected to SignalR Hub");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning($"⚠️ SignalR Connect Failed: {ex.Message}");
+            }
+
             await Task.Run(async () =>
             {
                 // Create Consumer (Listening for Avro OrderEvent)
@@ -54,14 +72,13 @@ namespace KafkaProducer.Consumer.Services
                             // STEP A: Get the Event Data FIRST
                             var orderEvent = result.Message.Value;
 
-                            // STEP B: Open the Scope IMMEDIATELY (We need DB access to check status)
+                            // STEP B: Open the Scope IMMEDIATELY
                             using (var scope = _scopeFactory.CreateScope())
                             {
                                 var orderRepo = scope.ServiceProvider.GetRequiredService<IOrderRepository>();
+                                var productRepo = scope.ServiceProvider.GetRequiredService<IProductRepository>();
 
-                                // STEP C: CHECK STATUS (The Fix)
-                                // We check the DB *before* we do anything else.
-                                // Note: You need to implement GetOrderStatusAsync in your Repo if you haven't yet.
+                                // STEP C: CHECK STATUS 
                                 var currentStatus = await orderRepo.GetOrderStatusAsync(orderEvent.OrderId);
 
                                 if (currentStatus == 4) // 4 = Cancelled
@@ -74,22 +91,72 @@ namespace KafkaProducer.Consumer.Services
                                 // STEP D: Process Stock (Only if not cancelled)
                                 _logger.LogInformation($"✅ Received Valid Order: {orderEvent.OrderId} | Updating SQL Stock...");
 
+                                // We use this Dictionary to Group items by Seller ID for notifications
+                                var sellerGroups = new Dictionary<int, List<OrderItemDetail>>();
+
                                 if (orderEvent.Items != null)
                                 {
                                     foreach (var item in orderEvent.Items)
                                     {
+                                        // 1. Decrease Stock
+                                        _logger.LogInformation($"-- Decreasing Stock for ProductId: {item.ProductId}, Quantity: {item.Quantity}");
                                         await orderRepo.DecreaseStockAsync(item.ProductId, item.Quantity);
+
+                                        var sellerId = await productRepo.GetSellerIdByProductIdAsync(item.ProductId);
+                                        if (!sellerGroups.ContainsKey(sellerId))
+                                        {
+                                            sellerGroups[sellerId] = new List<OrderItemDetail>();
+                                        }
+                                        sellerGroups[sellerId].Add(item);
                                     }
                                 }
 
                                 _logger.LogInformation($"Stock Updated for Order {orderEvent.OrderId}.");
+
+                                if (_hubConnection.State == HubConnectionState.Connected)
+                                {
+                                    foreach (var group in sellerGroups)
+                                    {
+                                        int currentSellerId = group.Key;
+                                        var myItems = group.Value;
+
+                                        // Calculate total (using double because Avro UnitPrice is double)
+                                        double sellerTotal = myItems.Sum(x => x.Quantity * x.UnitPrice);
+
+                                        var notificationPayload = new
+                                        {
+                                            OrderId = orderEvent.OrderId,
+                                            OrderDate = orderEvent.OrderDate,
+                                            Customer = new
+                                            {
+                                                Name = $"{orderEvent.ShippingAddress.FirstName} {orderEvent.ShippingAddress.LastName}",
+                                                Phone = orderEvent.ShippingAddress.Phone,
+                                                Email = orderEvent.ShippingAddress.Email,
+                                                Address = $"{orderEvent.ShippingAddress.AddressLine1}, {orderEvent.ShippingAddress.City}, {orderEvent.ShippingAddress.State}, {orderEvent.ShippingAddress.PostalCode}"
+                                            },
+                                            Items = myItems.Select(i => new
+                                            {
+                                                ProductId = i.ProductId,
+                                                Quantity = i.Quantity,
+                                                UnitPrice = i.UnitPrice,
+                                                Total = i.Quantity * i.UnitPrice
+                                            }).ToList(),
+                                            TotalAmount = sellerTotal,
+                                            Status = "New"
+                                        };
+
+                                        // 4. Send Notification
+                                        await _hubConnection.InvokeAsync("NotifySeller", currentSellerId.ToString(), notificationPayload);
+
+                                        _logger.LogInformation($"📡 Full Notification sent to Seller {currentSellerId} for Order {orderEvent.OrderId}");
+                                    }
+                                }
                             }
 
-                            // 4. Commit Offset (After scope is closed and work is done)
+                            // 4. Commit Offset
                             consumer.Commit(result);
                         }
                     }
-                
                 }
                 catch (OperationCanceledException)
                 {

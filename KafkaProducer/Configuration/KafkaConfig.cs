@@ -34,7 +34,7 @@ namespace KafkaProducer.Configuration
 
     public class ConsumerConfigSettings
     {
-        public string GroupId { get; set; } = "order-processor-group";
+        public string GroupId { get; set; } = "order-processor-group-v2";
         public string AutoOffsetReset { get; set; } = "Latest";
 
         public bool EnableAutoCommit { get; set; } = false;

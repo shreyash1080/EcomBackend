@@ -10,5 +10,7 @@ namespace Core.Interfaces.Ecommerce.Orders
         Task<bool> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);
         Task DecreaseStockAsync(long productId, int quantity);
         Task<int> GetOrderStatusAsync(long orderId);
+
+        Task<IEnumerable<Order>> GetOrdersBySeller(int sellerId, int[] whitelistStatuses);
     }
 }

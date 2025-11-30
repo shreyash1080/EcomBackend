@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 
 using Core.Interfaces.Ecommerce.Users;
 using Core.Interfaces;
+using Core.Entities.Ecommerce.Data;
 
 namespace Application.Services.ECommerce.Users
 {

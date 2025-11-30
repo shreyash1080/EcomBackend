@@ -18,6 +18,8 @@
     <PackageReference Include="Confluent.Kafka" Version="2.10.0" />
     <PackageReference Include="Confluent.SchemaRegistry" Version="2.9.0" />
     <PackageReference Include="Confluent.SchemaRegistry.Serdes.Avro" Version="2.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client.Core" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Ini" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.10" />

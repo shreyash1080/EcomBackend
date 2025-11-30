@@ -16,7 +16,7 @@ namespace Application.Interfaces.ECommerce.Orders
 
         //Task<IEnumerable<VwOrderSummary>> GetOrdersForCustomerAsync(long customerId);
 
-
+        Task<ServiceResponse<IEnumerable<OrderModel>>> GetOrdersBySeller(int sellerId);
         Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel newOrderModel);
 
         Task<ServiceResponse<bool>> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);

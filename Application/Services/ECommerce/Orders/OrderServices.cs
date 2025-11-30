@@ -158,6 +158,21 @@ namespace Application.Services.ECommerce.Orders
             }
         }
 
+
+       public async Task<ServiceResponse<IEnumerable<OrderModel>>> GetOrdersBySeller(int sellerId)
+        {
+         int[] ActiveStatuses = new[] { 1, 2, 3 };
+
+        var results = await _repository.GetOrdersBySeller(sellerId, ActiveStatuses);
+            var resultModel = _mapper.Map<IEnumerable<OrderModel>>(results);
+            return new ServiceResponse<IEnumerable<OrderModel>>
+            {
+                Data = resultModel,
+                Message = "Orders retrieved successfully.",
+                Success = true  
+            };
+        }
+
         // Helper to keep the main method clean
         private OrderEvent MapToAvroPayload(Order newOrder)
         {

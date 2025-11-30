@@ -166,5 +166,17 @@ namespace Infrastructure.Repositories.AdminDashboard
             productImage.Id = parameters.Get<int>("@NewId");
             return productImage;
         }
+
+        public async Task<int> GetSellerIdByProductIdAsync(long productId)
+        {
+        using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+            using var command = new SqlCommand("SELECT UserID  FROM Products WHERE Id = @ProductId", connection);
+            command.Parameters.Add(new SqlParameter("@ProductId", SqlDbType.Int) { Value = productId });
+            var result = await command.ExecuteScalarAsync();
+
+            return Convert.ToInt32(result);
+
+        }
     }
 }
