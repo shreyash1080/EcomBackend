@@ -50,7 +50,7 @@ namespace Application.Services.Background
                 // Fetch limited batch to avoid locking table too long
                 var expiredOrders = await dbContext.Orders
                     .Include(o => o.OrderItems)
-                    .Where(o => o.OrderStatusId == 1 && o.OrderDate < timeoutThreshold)
+                    .Where(o => o.OrderStatusId == 0 && o.OrderDate < timeoutThreshold)
                     .Take(50) // Safety limit
                     .ToListAsync();
 

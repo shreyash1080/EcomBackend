@@ -12,5 +12,6 @@ namespace Core.Interfaces.Ecommerce.Orders
         Task<int> GetOrderStatusAsync(long orderId);
 
         Task<IEnumerable<Order>> GetOrdersBySeller(int sellerId, int[] whitelistStatuses);
+        Task<bool> UpdateOrderStatus(long orderId, byte orderStatusId);
     }
 }

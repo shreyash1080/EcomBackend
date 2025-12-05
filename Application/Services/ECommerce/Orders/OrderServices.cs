@@ -173,6 +173,26 @@ namespace Application.Services.ECommerce.Orders
             };
         }
 
+        public async Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId)
+        {
+            var result = await _repository.UpdateOrderStatus(orderId, orderStatusId);
+            if(!result)
+            {
+                return new ServiceResponse<bool>
+                {
+                    Data = false,
+                    Message = "Failed to update order status.",
+                    Success = false
+                };
+            }
+            return new ServiceResponse<bool>
+            {
+                Data = true,
+                Message = "Status Updated Successfully.",
+                Success = result,
+            };
+        }
+
         // Helper to keep the main method clean
         private OrderEvent MapToAvroPayload(Order newOrder)
         {

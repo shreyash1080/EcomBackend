@@ -207,5 +207,14 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
                                      .Where(o => whitelistStatuses.Contains(o.OrderStatusId))
                                      .ToListAsync();
         }
+
+        public async Task<bool> UpdateOrderStatus(long orderId,byte orderStatusId)
+        {
+            var order = await _ordersContext.Orders.FindAsync(orderId);
+            if (order == null) return false;
+            order.OrderStatusId = orderStatusId; 
+            await _ordersContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

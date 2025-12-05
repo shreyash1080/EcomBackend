@@ -20,5 +20,6 @@ namespace Application.Interfaces.ECommerce.Orders
         Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel newOrderModel);
 
         Task<ServiceResponse<bool>> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);
+        Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId);
     }
 }
