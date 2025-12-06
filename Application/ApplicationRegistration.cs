@@ -1,5 +1,4 @@
-﻿using Application.AutoMapping;
-using Application.Interfaces.AdminDashboard;
+﻿using Application.Interfaces.AdminDashboard;
 using Application.Interfaces.EcomAdmin;
 using Application.Interfaces.ECommerce;
 using Application.Interfaces.ECommerce.Orders;
@@ -11,13 +10,15 @@ using Application.Services.ECommerce.Orders;
 using Application.Services.ECommerce.Users;
 using Microsoft.Extensions.DependencyInjection;
 
+
 namespace Application
 {
     public static class ApplicationRegistration
     {
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
-            // Service registrations
+
+            // --- 2. SERVICE REGISTRATIONS ---
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<IEcomProductService, EcomProductService>();
             services.AddScoped<IEcomAdminService, EcomAdminService>();
@@ -25,8 +26,9 @@ namespace Application
             services.AddScoped<IOrderServices, OrderServices>();
             services.AddScoped<IEcomUserServices, EcomUserService>();
 
-            // AutoMapper auto-discovery
-            services.AddAutoMapper(typeof(ProductMappingProfile).Assembly);
+            // --- 3. AUTOMAPPER ---
+            // Ensure ProductMappingProfile exists in this assembly
+            services.AddAutoMapper(typeof(ApplicationRegistration).Assembly);
 
             return services;
         }

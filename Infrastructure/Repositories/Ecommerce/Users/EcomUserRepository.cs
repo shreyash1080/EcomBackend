@@ -1,4 +1,5 @@
 using Core.Entities.Ecommerce.data;
+using Core.Entities.Ecommerce.Data;
 using Core.Interfaces.Ecommerce.Users;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

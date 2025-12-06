@@ -1,12 +1,17 @@
 ﻿using Application.Interfaces.AdminDashboard;
+using Application.Interfaces.ECommerce;
+using Application.Interfaces.ECommerce.Orders;
 using Application.Interfaces.ECommerce.Users;
 using Application.Models.AdminDashboard;
+using Application.Models.Ecommerce.Orders;
+using Common.Response;
 using HotChocolate.Authorization;
 
 namespace API.GraphQl.AdminDashboard 
 {
     public class Query
     {
+
         [Authorize]
         [GraphQLName("GetProductsAsync")]
         public async Task<List<ProductModel>> GetProductsAsync(
@@ -25,5 +30,12 @@ namespace API.GraphQl.AdminDashboard
             return await userService.GetUserLoginServiceAsync(email, password,"Seller");
         }
 
+        [GraphQLName("GetOrdersBySellerId")]
+        public async Task<ServiceResponse<IEnumerable<OrderModel>>> GetOrdersBySellerId(
+          int sellerId,
+          [Service] IOrderServices service){
+
+           return await service.GetOrdersBySeller(sellerId);
+        }
     }
 }

@@ -25,8 +25,8 @@ namespace KafkaProducer.Consumer
             {
                 BootstrapServers = "localhost:9093",
                 GroupId = _config.Consumer.GroupId,
-                AutoOffsetReset = AutoOffsetReset.Earliest,
-                EnableAutoCommit = _config.Consumer.EnableAutoCommit,
+                AutoOffsetReset = AutoOffsetReset.Latest,//Latest caused order consumer
+                EnableAutoCommit = !_config.Consumer.EnableAutoCommit,
                 SessionTimeoutMs = 30000,
                 AllowAutoCreateTopics = false
             };

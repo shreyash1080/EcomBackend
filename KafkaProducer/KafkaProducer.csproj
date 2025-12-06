@@ -6,12 +6,20 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+	<ItemGroup>
+	  <Compile Remove="Models\Generated\**" />
+	  <EmbeddedResource Remove="Models\Generated\**" />
+	  <None Remove="Models\Generated\**" />
+	</ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Chr.Avro" Version="10.7.0" />
     <PackageReference Include="Chr.Avro.Confluent" Version="10.7.0" />
     <PackageReference Include="Confluent.Kafka" Version="2.10.0" />
     <PackageReference Include="Confluent.SchemaRegistry" Version="2.9.0" />
     <PackageReference Include="Confluent.SchemaRegistry.Serdes.Avro" Version="2.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client.Core" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Ini" Version="9.0.4" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.10" />
@@ -21,10 +29,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Models\Generated\" />
   </ItemGroup>
 
 </Project>

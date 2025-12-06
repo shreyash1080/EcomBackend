@@ -13,4 +13,5 @@ namespace Common.Response
         public T? Data { get; set; } // Make nullable
     }
 
+
 }

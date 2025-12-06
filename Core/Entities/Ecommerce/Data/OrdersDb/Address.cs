@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Core.Entities.Ecommerce.data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Core.Entities.Ecommerce.data;
+namespace Core.Entities.Ecommerce.Data;
 
 [Table("Address")]
 public partial class Address

@@ -14,6 +14,7 @@ public partial class OrderItem
     public long OrderItemId { get; set; }
 
     public long OrderId { get; set; }
+    public int? SellerId { get; set; }
 
     public long ProductId { get; set; }
 

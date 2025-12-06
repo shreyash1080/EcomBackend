@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.AdminDashboard;
+using Application.Interfaces.ECommerce.Orders;
 using Application.Models;
 using Application.Models.AdminDashboard;
 using Application.Services.AdminDashboard;
@@ -50,6 +51,11 @@ namespace API.GraphQl.AdminDashboard
             };
 
             return await productService.UploadProductImageServiceAsync(imageModel);
+        }
+
+        public async Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId, [Service] IOrderServices orderService)
+        {
+            return  await  orderService.UpdateOrderStatus(orderId, orderStatusId);
         }
 
     }
