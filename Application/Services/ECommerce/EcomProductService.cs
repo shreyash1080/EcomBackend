@@ -1,5 +1,6 @@
 using Application.Interfaces.ECommerce;
 using Application.Models.Ecommerce;
+using Application.Models.Ecommerce.Orders;
 using AutoMapper;
 using Common.Response;
 using Core.Interfaces.Ecommerce;
@@ -88,7 +89,8 @@ namespace Application.Services.ECommerce
         public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(string searchTerm)
         {
             var products = await _repository.SearchProductsAsync(searchTerm);
-            if (products == null)
+
+            if (products == null || !products.Any())
             {
                 return new ServiceResponse<List<SearchProductModel>>
                 {
@@ -99,13 +101,33 @@ namespace Application.Services.ECommerce
             }
 
             var productModels = _mapper.Map<List<SearchProductModel>>(products);
+
+            // 2Convert byte[] → Base64 string here
+            foreach (var p in productModels)
+            {
+                if (p.ImageData != null)
+                {
+                    // p.ImageData is a string, but Convert.ToBase64String expects byte[]
+                    // You need to get the original byte[] from the source object, not from the mapped model
+                    // So, use the original products list (which should have the byte[] property)
+                    var originalProduct = products.FirstOrDefault(x => x.Id == p.Id);
+                    if (originalProduct != null && originalProduct.ImageData is byte[] imageBytes)
+                    {
+                        p.ImageData = Convert.ToBase64String(imageBytes);
+                    }
+                }
+            }
+
             return new ServiceResponse<List<SearchProductModel>>
             {
                 Data = productModels,
                 Message = "Item Found",
                 Success = true
             };
-
         }
+
+
+
+
     }
 }

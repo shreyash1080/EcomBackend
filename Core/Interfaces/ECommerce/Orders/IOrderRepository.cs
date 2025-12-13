@@ -1,4 +1,5 @@
-﻿using Core.Entities.Ecommerce.Data.OrdersDb;
+﻿using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 
 namespace Core.Interfaces.Ecommerce.Orders
 {
@@ -13,5 +14,9 @@ namespace Core.Interfaces.Ecommerce.Orders
 
         Task<IEnumerable<Order>> GetOrdersBySeller(int sellerId, int[] whitelistStatuses);
         Task<bool> UpdateOrderStatus(long orderId, byte orderStatusId);
+
+        Task<Order> GetOrderByIdAsync(long orderId);
+
+        Task<(List<Order> Orders, List<OrderItemWithProduct> Items, List<OrderAddress> Addresses)> GetOrdersWithDetailsAsync(long customerId);
     }
 }

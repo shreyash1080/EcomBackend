@@ -1,4 +1,5 @@
 ﻿using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 
 namespace Core.Interfaces.Ecommerce
 {

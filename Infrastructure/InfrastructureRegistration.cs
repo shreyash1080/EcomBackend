@@ -15,6 +15,7 @@ using Infrastructure.Repositories.Ecommerce;
 using Infrastructure.Repositories.Ecommerce.Orders;
 using Infrastructure.Repositories.Ecommerce.Users;
 using Infrastructure.Service.InventoryLockService;
+using Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

@@ -52,6 +52,8 @@ namespace Application.Service.UserService
                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                    new Claim("email", existingUser.Email.ToString()),
                    new Claim("user_id", existingUser.UserId.ToString()),
+                   new Claim("firstName",existingUser.FirstName.ToString()),
+                   new Claim("lastName",existingUser.LastName.ToString()),
                    new Claim(ClaimTypes.Role, existingUser.Role)
                };
 
