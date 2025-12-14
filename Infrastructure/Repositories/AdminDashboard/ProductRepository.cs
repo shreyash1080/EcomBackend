@@ -1,8 +1,9 @@
-﻿using Microsoft.Data.SqlClient;
-using System.Data;
-using Dapper;
 using Core.Entities.AdminDashboard;
 using Core.Interfaces.AdminDashboard;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using SendGrid;
+using System.Data;
 
 namespace Infrastructure.Repositories.AdminDashboard
 {
@@ -178,5 +179,59 @@ namespace Infrastructure.Repositories.AdminDashboard
             return Convert.ToInt32(result);
 
         }
+
+        public async Task<Product> GetProductByOrderIdAsync(long orderId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            var sql = @"
+                        SELECT TOP 1 
+                            p.Id,
+                            p.Name,
+                            p.Description,
+                            p.Category,
+                            p.Supplier,
+                            p.SkuId,
+                            pi.ImageData,
+                            pi.MimeType
+                        FROM ProductDb.dbo.Products p
+                        JOIN ProductDb.dbo.ProductImages pi ON p.ProductImageId = pi.Id
+                        JOIN OrdersDb.dbo.OrderItems o ON o.ProductId = p.Id
+                        WHERE o.OrderId = @OrderId
+                    ";
+
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.Add(new SqlParameter("@OrderId", SqlDbType.BigInt) { Value = orderId });
+
+            using var reader = await command.ExecuteReaderAsync();
+
+            if (!await reader.ReadAsync())
+                return null;
+
+            // Map Product
+            var product = new Product
+            {
+                Id = reader["Id"] as int?,
+                Name = reader["Name"]?.ToString(),
+                Description = reader["Description"]?.ToString(),
+                Category = reader["Category"]?.ToString(),
+                Supplier = reader["Supplier"]?.ToString(),
+                SkuID = reader["SkuId"]?.ToString(),
+                ProductImages = new List<ProductImage>()
+            };
+
+            var image = new ProductImage
+            {
+                Id = (int)(reader["ProductImageId"]),
+                ImageData = reader["ImageData"] as byte[],
+                MimeType = reader["MimeType"]?.ToString()
+            };
+
+            product.ProductImages.Add(image);
+
+            return product;
+        }
+
     }
 }

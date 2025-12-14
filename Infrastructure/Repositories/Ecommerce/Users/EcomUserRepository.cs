@@ -1,8 +1,12 @@
+using Application.Models.Ecommerce.Orders;
 using Core.Entities.Ecommerce.data;
 using Core.Entities.Ecommerce.Data;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce.Users;
+using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 //Manage User Data - Address, Profiles etc.
 namespace Infrastructure.Repositories.Ecommerce.Users
@@ -51,5 +55,8 @@ namespace Infrastructure.Repositories.Ecommerce.Users
                 throw new Exception("An error occurred while retrieving user addresses.", ex);
             }
         }
+
+
+
     }
 }

@@ -1,13 +1,17 @@
+using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce.data;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce.Orders;
-using KafkaProducer.Topic;
-using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
+using Dapper;
 using KafkaProducer.Avro.Generated;
+using KafkaProducer.Topic;
 using Microsoft.Data.SqlClient; // Required for Raw SQL
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration; // To get Connection String
+using Newtonsoft.Json;
+using StackExchange.Redis;
 using System.Data;
-using Core.Entities.Ecommerce.data;
+using Order = Core.Entities.Ecommerce.Data.OrdersDb.Order;
 
 namespace Infrastructure.Repositories.Ecommerce.Orders
 {
@@ -20,16 +24,11 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
         public EComOrderRepository(OrdersContext ordersContext, IConfiguration configuration)
         {
             _ordersContext = ordersContext;
-            // We assume you have a connection string named "DefaultConnection" 
-            // that has permissions to read both OrdersDb and ProductDb.
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-        // --- RAW SQL IMPLEMENTATION (No EF) ---
         public async Task<int> GetStockQuantityAsync(long productId)
         {
-            // We use "[ProductDb].[dbo].[Products]" to query across databases
-            // ensuring we target the correct table regardless of current context.
             string query = "SELECT Stock FROM [ProductDb].[dbo].[Products] WHERE Id = @Id";
 
             using (var connection = new SqlConnection(_connectionString))
@@ -216,5 +215,34 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
             await _ordersContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<Order> GetOrderByIdAsync(long orderId)
+        {
+            var order = await _ordersContext.Orders
+                .Include(o => o.OrderItems)
+                .Include(o => o.OrderAddresses)
+                .FirstOrDefaultAsync(o => o.OrderId == orderId);
+            return order;
+        }
+
+
+        public async Task<(List<Order> Orders, List<OrderItemWithProduct> Items, List<OrderAddress> Addresses)> GetOrdersWithDetailsAsync(long customerId)
+        {
+            using var connection = _ordersContext.Database.GetDbConnection();
+            await connection.OpenAsync();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "sp_GetFullOrders_ByCustomer",
+                new { CustomerId = customerId },
+                commandType: CommandType.StoredProcedure
+            );
+
+            var orders = (await multi.ReadAsync<Order>()).ToList();
+            var items = (await multi.ReadAsync<OrderItemWithProduct>()).ToList();
+            var addresses = (await multi.ReadAsync<OrderAddress>()).ToList();
+
+            return (orders, items, addresses);
+        }
+
     }
 }

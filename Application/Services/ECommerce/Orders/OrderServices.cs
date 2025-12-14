@@ -1,16 +1,23 @@
-﻿using Application.Interfaces.ECommerce.Orders;
+using Application.Interfaces;
+using Application.Interfaces.ECommerce.Orders;
 using Application.Models.Ecommerce.Orders;
-using Application.Services; // Namespace where IInventoryLockService is
 using AutoMapper;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
+using Core.Interfaces;
 using Core.Interfaces.Ecommerce.Orders;
 using Core.Interfaces.ECommerce.InventoryService;
-using KafkaProducer.Avro.Generated; // For Avro classes
+using KafkaProducer.Avro.Generated; 
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using SendGrid;
+using SendGrid.Helpers.Mail;
 using StackExchange.Redis;
+using System;
+using System.CodeDom.Compiler;
+using static Application.Models.Enums.Enums;
+using static HotChocolate.ErrorCodes;
 using Order = Core.Entities.Ecommerce.Data.OrdersDb.Order;
 
 namespace Application.Services.ECommerce.Orders
@@ -22,14 +29,16 @@ namespace Application.Services.ECommerce.Orders
         private readonly ILogger<OrderServices> _logger;
         private readonly IInventoryLockService _inventoryLock; // The RedLock Service
         private readonly IDatabase _redisDb; // Used ONLY for seeding cache misses
+        private readonly IEmailService _emailService;
 
-        public OrderServices(IOrderRepository repository,IMapper mapper,ILogger<OrderServices> logger,IInventoryLockService inventoryLock,IConnectionMultiplexer redisMux)
+        public OrderServices(IOrderRepository repository,IMapper mapper,ILogger<OrderServices> logger,IInventoryLockService inventoryLock,IConnectionMultiplexer redisMux, IEmailService emailService)
         {
             _repository = repository;
             _mapper = mapper;
             _logger = logger;
             _inventoryLock = inventoryLock;
             _redisDb = redisMux.GetDatabase();
+            _emailService = emailService;
         }
 
         public async Task<ServiceResponse<OrderModel>> CreateOrderAsync(OrderModel newOrderModel)
@@ -110,6 +119,9 @@ namespace Application.Services.ECommerce.Orders
                 resultModel.OrderStatus = new OrderStatusTypeModel { OrderStatusId = 1, Name = "Pending" };
                 resultModel.PaymentStatus = new PaymentStatusTypeModel { PaymentStatusId = 1, Name = "Pending" };
 
+
+                _emailService.SendOrderConfirmEmailAsync(resultModel);
+
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,
@@ -175,52 +187,135 @@ namespace Application.Services.ECommerce.Orders
 
         public async Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId)
         {
-            var result = await _repository.UpdateOrderStatus(orderId, orderStatusId);
-            if(!result)
+            try
             {
-                return new ServiceResponse<bool>
+                var result = await _repository.UpdateOrderStatus(orderId, orderStatusId);
+
+                if (!result)
                 {
-                    Data = false,
-                    Message = "Failed to update order status.",
-                    Success = false
-                };
+                    return new ServiceResponse<bool>
+                    {
+                        Data = false,
+                        Message = "Failed to update order status.",
+                        Success = false
+                    };
+                }
+
+                var orderEntity = await _repository.GetOrderByIdAsync(orderId);
+                var orderModel = _mapper.Map<OrderModel>(orderEntity);
+
+
+                var statusName = Enum.GetName(typeof(OrderStatusTypeEnum), orderStatusId);
+                if (orderEntity != null && !string.IsNullOrEmpty(statusName))
+                {
+                    await _emailService.SendOrderStatusUpdateAsync(orderModel, statusName);
+                    _logger.LogInformation($"Status update email ({statusName}) sent for Order #{orderId}");
+                }
+
+               
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send status update email.");
             }
             return new ServiceResponse<bool>
             {
                 Data = true,
                 Message = "Status Updated Successfully.",
-                Success = result,
+                Success = true,
             };
         }
 
-        // Helper to keep the main method clean
-        private OrderEvent MapToAvroPayload(Order newOrder)
+
+        public async Task<ServiceResponse<List<OrderDetailsResponse>>> GetOrderDetailsByUserId(long userId)
         {
-            return new OrderEvent
+            var (orders, items, addresses) =
+                await _repository.GetOrdersWithDetailsAsync(userId);
+
+            var response = orders.Select(o => new OrderDetailsResponse
             {
-                OrderId = 0, // Placeholder
-                CustomerId = newOrder.CustomerId,
-                OrderDate = DateTime.UtcNow.ToString("o"),
-                GrandTotal = (double)newOrder.OrderItems.Sum(x => x.UnitPrice * x.Quantity),
-                Items = newOrder.OrderItems?.Select(i => new OrderItemDetail
-                {
-                    ProductId = i.ProductId,
-                    Quantity = i.Quantity,
-                    UnitPrice = (double)i.UnitPrice
-                }).ToList() ?? new List<OrderItemDetail>(),
-                ShippingAddress = newOrder.OrderAddresses?.Select(a => new ShippingAddressInfo
-                {
-                    FirstName = a.FirstName,
-                    LastName = a.LastName,
-                    Email = a.Email,
-                    Phone = a.Phone,
-                    AddressLine1 = a.AddressLine1,
-                    City = a.City,
-                    State = a.State,
-                    PostalCode = a.PostalCode,
-                    Country = a.Country
-                }).FirstOrDefault()
+                OrderId = o.OrderId,
+                CustomerId = o.CustomerId,
+                OrderDate = o.OrderDate,
+                OrderStatusId = o.OrderStatusId,
+                PaymentStatusId = o.PaymentStatusId,
+                ShippingAmount = o.ShippingAmount,
+                ShippingMethod = o.ShippingMethod,
+
+                Items = items
+                    .Where(i => i.OrderId == o.OrderId)
+                    .Select(i => new OrderItemResponse
+                    {
+                        OrderItemId = i.OrderItemId,
+                        ProductId = i.ProductId,
+                        Quantity = i.Quantity,
+                        UnitPrice = i.UnitPrice,
+
+                        ProductName = i.Name,
+                        Description = i.Description,
+                        Category = i.Category,
+                        Supplier = i.Supplier,
+
+                        ImageBase64 = i.ImageBase64,
+                        MimeType = i.MimeType
+                    })
+                    .ToList(),
+
+                Address = addresses
+                    .Where(a => a.OrderId == o.OrderId)
+                    .Select(a => new OrderAddressModel
+                    {
+                        AddressId = a.AddressId,
+                        FirstName = a.FirstName,
+                        LastName = a.LastName,
+                        Email = a.Email,
+                        Phone = a.Phone,
+                        AddressLine1 = a.AddressLine1,
+                        AddressLine2 = a.AddressLine2,
+                        City = a.City,
+                        State = a.State,
+                        PostalCode = a.PostalCode
+                    })
+                    .FirstOrDefault()
+            }).ToList();
+
+            return new ServiceResponse<List<OrderDetailsResponse>>
+            {
+                Data = response,
+                Message = "Order details retrieved.",
+                Success = true
             };
         }
+
+
+
+        private OrderEvent MapToAvroPayload(Order newOrder)
+                {
+                    return new OrderEvent
+                    {
+                        OrderId = 0, // Placeholder
+                        CustomerId = newOrder.CustomerId,
+                        OrderDate = DateTime.UtcNow.ToString("o"),
+                        GrandTotal = (double)newOrder.OrderItems.Sum(x => x.UnitPrice * x.Quantity),
+                        Items = newOrder.OrderItems?.Select(i => new OrderItemDetail
+                        {
+                            ProductId = i.ProductId,
+                            Quantity = i.Quantity,
+                            UnitPrice = (double)i.UnitPrice
+                        }).ToList() ?? new List<OrderItemDetail>(),
+                        ShippingAddress = newOrder.OrderAddresses?.Select(a => new ShippingAddressInfo
+                        {
+                            FirstName = a.FirstName,
+                            LastName = a.LastName,
+                            Email = a.Email,
+                            Phone = a.Phone,
+                            AddressLine1 = a.AddressLine1,
+                            City = a.City,
+                            State = a.State,
+                            PostalCode = a.PostalCode,
+                            Country = a.Country
+                        }).FirstOrDefault()
+                    };
+                }
     }
 }

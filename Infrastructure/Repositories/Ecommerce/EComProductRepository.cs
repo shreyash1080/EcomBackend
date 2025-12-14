@@ -1,4 +1,6 @@
+using Application.Models.Ecommerce.Orders;
 using Core.Entities.Ecommerce;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces.Ecommerce;
 using Dapper;
 using Microsoft.Data.SqlClient;
@@ -127,19 +129,13 @@ namespace Infrastructure.Repositories.Ecommerce
         {
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
-            var parameters = new DynamicParameters();
-            parameters.Add("@SearchTerm", searchTerm, DbType.String);
-            
-            var products = await connection.QueryAsync<SearchProduct>(
+
+            return await connection.QueryAsync<SearchProduct>(
                 "sp_SearchProducts",
-                parameters,
+                new { SearchTerm = searchTerm },
                 commandType: CommandType.StoredProcedure
-            );
-            if (products == null || !products.Any())
-            {
-                return Enumerable.Empty<SearchProduct>();
-            }
-            return products;
+            ) ?? Enumerable.Empty<SearchProduct>();
         }
+
     }
 }

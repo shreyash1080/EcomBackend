@@ -1,9 +1,10 @@
-﻿using Application.Interfaces.ECommerce;
-using Application.Models.Ecommerce;
+using Application.Interfaces.ECommerce;
+using Application.Interfaces.ECommerce.Orders;
 using Application.Interfaces.ECommerce.Users;
-using Common.Response;
-using Application.Models.Ecommerce.Users;
+using Application.Models.Ecommerce;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Users;
+using Common.Response;
 
 namespace API.GraphQl.ECommerce 
 {
@@ -59,7 +60,12 @@ namespace API.GraphQl.ECommerce
             return await ecomUserService.GetUserAddressesAsync(userId);
         }
 
-
+        [GraphQLName("GetOrdersForUser")]
+        public async Task<ServiceResponse<List<OrderDetailsResponse>>> GetOrdersForUser(long userId,
+            [Service] IOrderServices orderService)
+        {
+            return await orderService.GetOrderDetailsByUserId(userId);
+        }
 
     }
 }

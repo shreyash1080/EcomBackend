@@ -1,4 +1,4 @@
-﻿using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Orders;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using System;
@@ -21,5 +21,7 @@ namespace Application.Interfaces.ECommerce.Orders
 
         Task<ServiceResponse<bool>> UpdateOrderStatusAsync(long orderId, int newOrderStatusId, string changedBy);
         Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId);
+
+        Task<ServiceResponse<List<OrderDetailsResponse>>> GetOrderDetailsByUserId(long userId);
     }
 }
