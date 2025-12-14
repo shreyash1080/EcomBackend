@@ -1,4 +1,4 @@
-﻿using Core.Entities.AdminDashboard;
+using Core.Entities.AdminDashboard;
 using Core.Interfaces.AdminDashboard;
 using Dapper;
 using Microsoft.Data.SqlClient;
