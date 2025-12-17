@@ -1,7 +1,7 @@
 ﻿using API.GraphQl.AdminDashboard;
 using API.GraphQl.AdminDashboard.Types.InputType;
 using API.GraphQl.AdminDashboard.Types.OutputType;
-using API.GraphQl.Ecommerce.Orders.Types;
+using API.GraphQl.Ecommerce.Orders;
 using API.GraphQl.Ecommerce.Orders.Types.InputType;
 using API.GraphQl.Ecommerce.Types;
 using API.GraphQl.Ecommerce.Types.Input;
@@ -31,6 +31,7 @@ namespace API.GraphQl
         .AddType<AddUserInputType>()
         .AddType<UpdateProductInputType>()
         .AddType<AvailableOffersInput>()
+        .AddType<ProductReviewInput>()
         .AddType<EcomProductInput>()
         .AddUploadType()
         .ModifyRequestOptions(o =>

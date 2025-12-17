@@ -17,16 +17,12 @@ namespace Application.AutoMapping.Ecommerce.Orders
         public OrdersMappingProfile()
         {
             CreateMap<Order, OrderModel>()
-                 // --- ADD THIS LINE ---
-                 .ForMember(dest => dest.OrderStatus, opt => opt.Ignore()) // Ignore the complex object
-                                                                           // --------------------
-                                                                           // Add ignores for other complex navigation properties you don't need immediately after creation
+                 .ForMember(dest => dest.OrderStatus, opt => opt.Ignore())                                                                          
                  .ForMember(dest => dest.PaymentMethod, opt => opt.Ignore())
                  .ForMember(dest => dest.PaymentStatus, opt => opt.Ignore())
-                 .ForMember(dest => dest.OrderPayments, opt => opt.Ignore()) // You don't usually return payments right after creation
-                 .ForMember(dest => dest.OrderStatusHistories, opt => opt.Ignore()); // History is usually fetched separately
+                 .ForMember(dest => dest.OrderPayments, opt => opt.Ignore()) 
+                 .ForMember(dest => dest.OrderStatusHistories, opt => opt.Ignore());
 
-            // Your other mappings (e.g., Model -> Entity, OrderItem mappings, etc.)
             CreateMap<OrderModel, Order>();
 
             CreateMap<OrderItem, OrderItemModel>();
@@ -49,6 +45,13 @@ namespace Application.AutoMapping.Ecommerce.Orders
 
             CreateMap<PaymentStatusType, PaymentStatusTypeModel>();
             CreateMap<PaymentStatusTypeModel, PaymentStatusType>();
+
+            CreateMap<ProductReview, ProductReviewModel>();
+            CreateMap<ProductReviewModel, ProductReview>();
+
+            CreateMap<ReviewImage, ReviewImageModel>();
+            CreateMap<ReviewImageModel, ReviewImage>();
+
         }
     }
 }

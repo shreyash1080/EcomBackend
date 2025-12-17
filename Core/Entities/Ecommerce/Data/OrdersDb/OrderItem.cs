@@ -14,7 +14,6 @@ public partial class OrderItem
     public long OrderItemId { get; set; }
 
     public long OrderId { get; set; }
-    public int? SellerId { get; set; }
 
     public long ProductId { get; set; }
 
@@ -31,7 +30,12 @@ public partial class OrderItem
     [Column(TypeName = "decimal(18, 2)")]
     public decimal TaxAmount { get; set; }
 
+    public int? SellerId { get; set; }
+
     [ForeignKey("OrderId")]
     [InverseProperty("OrderItems")]
     public virtual Order Order { get; set; } = null!;
+
+    [InverseProperty("OrderItem")]
+    public virtual ICollection<ProductReview> ProductReviews { get; set; } = new List<ProductReview>();
 }

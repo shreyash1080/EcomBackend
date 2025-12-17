@@ -7,6 +7,7 @@ using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces;
 using Core.Interfaces.Ecommerce.Orders;
 using Core.Interfaces.ECommerce.InventoryService;
+using HotChocolate.Types;
 using KafkaProducer.Avro.Generated; 
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,8 @@ using SendGrid.Helpers.Mail;
 using StackExchange.Redis;
 using System;
 using System.CodeDom.Compiler;
+using System.IO;
+using System.IO.Pipelines;
 using static Application.Models.Enums.Enums;
 using static HotChocolate.ErrorCodes;
 using Order = Core.Entities.Ecommerce.Data.OrdersDb.Order;
@@ -81,7 +84,7 @@ namespace Application.Services.ECommerce.Orders
                     return new ServiceResponse<OrderModel>
                     {
                         Success = false,
-                        Message = $"Order Failed: Currently ",
+                        Message = $"Something went wrong. We are placing your order again..",
                         Data = null
                     };
                 }
@@ -91,7 +94,7 @@ namespace Application.Services.ECommerce.Orders
                 orderEntity.TrackingNumber = Guid.NewGuid().ToString();
                 orderEntity.OrderStatusId = 1; // Pending
                 orderEntity.PaymentStatusId = 1; // Pending
-                orderEntity.PaymentMethodId = 1; // e.g., Credit Card
+                orderEntity.PaymentMethodId = 1; // e.g. Credit Card
 
                 // Prepare the Outbox Event (Service Logic)
                 var orderPayload = MapToAvroPayload(orderEntity);
@@ -125,7 +128,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,
-                    Message = "Order created successfully.",
+                    Message = "Order placed successfully.",
                     Success = true
                 };
             }
@@ -287,8 +290,43 @@ namespace Application.Services.ECommerce.Orders
             };
         }
 
+        public async Task<ServiceResponse<bool>> AddProductRatingAsync(ProductReviewModel reviewModel)
+        {
+            var response = new ServiceResponse<bool>();
+
+            try
+            {
+                var reviewEntity = _mapper.Map<ProductReview>(reviewModel);
+
+                if (reviewModel.ReviewImages != null && reviewModel.ReviewImages.Count > 0)
+                {
+                    reviewEntity.ReviewImages = new List<ReviewImage>();
+
+                    foreach (var imgModel in reviewModel.ReviewImages)
+                    {
+                        reviewEntity.ReviewImages.Add(new ReviewImage
+                        {
+                            ImageData = imgModel.ImageData,
+                            MimeType = imgModel.MimeType
+                        });
+                    }
+                }
+
+                var res = await _repository.AddProductRatingAsync(reviewEntity);
 
 
+                response.Data = res;
+                response.Success = true;
+                response.Message = "Review submitted successfully";
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+
+            return response;
+        }
         private OrderEvent MapToAvroPayload(Order newOrder)
                 {
                     return new OrderEvent

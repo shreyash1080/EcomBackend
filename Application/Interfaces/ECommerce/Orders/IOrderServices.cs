@@ -23,5 +23,6 @@ namespace Application.Interfaces.ECommerce.Orders
         Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId);
 
         Task<ServiceResponse<List<OrderDetailsResponse>>> GetOrderDetailsByUserId(long userId);
+        Task<ServiceResponse<bool>> AddProductRatingAsync(ProductReviewModel reviewModel);
     }
 }

@@ -20,7 +20,7 @@ namespace Infrastructure.Service.InventoryLockService
         {
             _lockFactory = distributedLockFactory;
             _redis = redis;
-            _redisDatabase = redis.GetDatabase();   // ✔ FIX
+            _redisDatabase = redis.GetDatabase();
             _logger = logger;
         }
 
@@ -102,9 +102,10 @@ namespace Infrastructure.Service.InventoryLockService
                     var stockKey = $"product:{item.Key}:stock";
                     batch.StringIncrementAsync(stockKey, item.Value);//You write down on the slip: "Increase the stock of product X by Y."
 
-                    batch.Execute();
                     await Task.CompletedTask;
                 }
+                batch.Execute();
+
             }
             catch (Exception ex)
             {

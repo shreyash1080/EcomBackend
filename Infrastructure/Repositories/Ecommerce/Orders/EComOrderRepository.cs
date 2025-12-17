@@ -150,7 +150,7 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
                 {
                     return Convert.ToInt32(result);
                 }
-                return null; 
+                return null;
             }
 
 
@@ -189,9 +189,9 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
         public async Task<int> GetOrderStatusAsync(long orderId)
         {
             var statusId = await _ordersContext.Orders
-                .AsNoTracking()                
+                .AsNoTracking()
                 .Where(o => o.OrderId == orderId)
-                .Select(o => o.OrderStatusId)   
+                .Select(o => o.OrderStatusId)
                 .FirstOrDefaultAsync();
 
             return statusId;
@@ -207,11 +207,11 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
                                      .ToListAsync();
         }
 
-        public async Task<bool> UpdateOrderStatus(long orderId,byte orderStatusId)
+        public async Task<bool> UpdateOrderStatus(long orderId, byte orderStatusId)
         {
             var order = await _ordersContext.Orders.FindAsync(orderId);
             if (order == null) return false;
-            order.OrderStatusId = orderStatusId; 
+            order.OrderStatusId = orderStatusId;
             await _ordersContext.SaveChangesAsync();
             return true;
         }
@@ -244,5 +244,13 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
             return (orders, items, addresses);
         }
 
+
+        //Added Rating here cause related to order--once order deliver add rating
+        public async Task<bool> AddProductRatingAsync(ProductReview rating)
+        {
+            await _ordersContext.ProductReviews.AddAsync(rating);
+            var result = await _ordersContext.SaveChangesAsync();
+            return result > 0;
+        }
     }
 }
