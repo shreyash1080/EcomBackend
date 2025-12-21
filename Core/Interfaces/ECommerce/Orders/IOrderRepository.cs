@@ -20,6 +20,5 @@ namespace Core.Interfaces.Ecommerce.Orders
 
         Task<(List<Order> Orders, List<OrderItemWithProduct> Items, List<OrderAddress> Addresses)> GetOrdersWithDetailsAsync(long customerId);
 
-        Task<bool> AddProductRatingAsync(ProductReview rating);
     }
 }

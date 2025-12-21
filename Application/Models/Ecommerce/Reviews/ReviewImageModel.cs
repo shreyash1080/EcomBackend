@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Models.Ecommerce.Orders
+namespace Application.Models.Ecommerce.Reviews
 {
     public class ReviewImageModel
     {

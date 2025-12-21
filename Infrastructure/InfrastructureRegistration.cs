@@ -13,6 +13,7 @@ using Infrastructure.Repositories.AdminDashboard;
 using Infrastructure.Repositories.EcomAdmin;
 using Infrastructure.Repositories.Ecommerce;
 using Infrastructure.Repositories.Ecommerce.Orders;
+using Infrastructure.Repositories.Ecommerce.Reviews;
 using Infrastructure.Repositories.Ecommerce.Users;
 using Infrastructure.Service.InventoryLockService;
 using Infrastructure.Services;
@@ -46,6 +47,7 @@ namespace Infrastructure
             services.AddScoped<IOrderRepository, EComOrderRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IEcomUserRepository, EcomUserRepository>();
+            services.AddScoped<IReviewRepository, EComReviewRepository>();
 
             var redisSection = configuration.GetSection("RedisSettings");
             var redisUrl = redisSection.GetValue<string>("Url") ?? "localhost:6379";

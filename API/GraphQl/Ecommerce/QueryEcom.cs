@@ -1,8 +1,10 @@
 using Application.Interfaces.ECommerce;
 using Application.Interfaces.ECommerce.Orders;
+using Application.Interfaces.ECommerce.Reviews;
 using Application.Interfaces.ECommerce.Users;
 using Application.Models.Ecommerce;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using Application.Models.Ecommerce.Users;
 using Common.Response;
 
@@ -65,6 +67,26 @@ namespace API.GraphQl.ECommerce
             [Service] IOrderServices orderService)
         {
             return await orderService.GetOrderDetailsByUserId(userId);
+        }
+
+        [GraphQLName("getProductReviews")]
+        public async Task<ProductReviewsGraphResponse> GetProductReviews(
+               long productId,
+               [Service] IReviewServices reviewService)
+        {
+            var result = await reviewService.GetReviewByProductId(productId);
+
+            if (!result.Success || result.Data == null)
+            {
+                throw new GraphQLException(result.Message);
+            }
+
+            return new ProductReviewsGraphResponse
+            {
+                Reviews = result.Data.Reviews,
+                RatingSummary = result.Data.RatingSummary
+            };
+
         }
 
     }

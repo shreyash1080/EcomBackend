@@ -1,5 +1,6 @@
 ﻿using Application.Models;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using AutoMapper;
 using Core.Entities.Ecommerce;
 using Core.Entities.Ecommerce.Data.OrdersDb;

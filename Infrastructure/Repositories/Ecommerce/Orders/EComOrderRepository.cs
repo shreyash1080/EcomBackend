@@ -245,12 +245,6 @@ namespace Infrastructure.Repositories.Ecommerce.Orders
         }
 
 
-        //Added Rating here cause related to order--once order deliver add rating
-        public async Task<bool> AddProductRatingAsync(ProductReview rating)
-        {
-            await _ordersContext.ProductReviews.AddAsync(rating);
-            var result = await _ordersContext.SaveChangesAsync();
-            return result > 0;
-        }
+
     }
 }

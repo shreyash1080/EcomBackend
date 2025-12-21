@@ -1,8 +1,10 @@
 ﻿using API.GraphQl.Ecommerce.Orders.Types.InputType;
 using Application.Interfaces.AdminDashboard;
 using Application.Interfaces.ECommerce.Orders;
+using Application.Interfaces.ECommerce.Reviews;
 using Application.Models;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using Application.Services.ECommerce.Orders;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb; // Import the input type
@@ -24,7 +26,7 @@ namespace API.GraphQl.Ecommerce.Orders
         public async Task<ServiceResponse<bool>> AddReviewAsync(
          ProductReviewModel productReview, 
           IEnumerable<IFile> files,   
-         [Service] IOrderServices orderServices)
+         [Service] IReviewServices reviewService)
         {
             productReview.ReviewImages = new List<ReviewImageModel>();
 
@@ -45,9 +47,12 @@ namespace API.GraphQl.Ecommerce.Orders
                 }
             }
 
-            return await orderServices.AddProductRatingAsync(productReview);
+            return await reviewService.AddProductRatingAsync(productReview);
 
         }
+
+
+
 
     }
 }

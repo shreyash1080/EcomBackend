@@ -1,6 +1,7 @@
 using Application.Interfaces;
 using Application.Interfaces.ECommerce.Orders;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using AutoMapper;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
@@ -290,43 +291,7 @@ namespace Application.Services.ECommerce.Orders
             };
         }
 
-        public async Task<ServiceResponse<bool>> AddProductRatingAsync(ProductReviewModel reviewModel)
-        {
-            var response = new ServiceResponse<bool>();
 
-            try
-            {
-                var reviewEntity = _mapper.Map<ProductReview>(reviewModel);
-
-                if (reviewModel.ReviewImages != null && reviewModel.ReviewImages.Count > 0)
-                {
-                    reviewEntity.ReviewImages = new List<ReviewImage>();
-
-                    foreach (var imgModel in reviewModel.ReviewImages)
-                    {
-                        reviewEntity.ReviewImages.Add(new ReviewImage
-                        {
-                            ImageData = imgModel.ImageData,
-                            MimeType = imgModel.MimeType
-                        });
-                    }
-                }
-
-                var res = await _repository.AddProductRatingAsync(reviewEntity);
-
-
-                response.Data = res;
-                response.Success = true;
-                response.Message = "Review submitted successfully";
-            }
-            catch (Exception ex)
-            {
-                response.Success = false;
-                response.Message = ex.Message;
-            }
-
-            return response;
-        }
         private OrderEvent MapToAvroPayload(Order newOrder)
                 {
                     return new OrderEvent

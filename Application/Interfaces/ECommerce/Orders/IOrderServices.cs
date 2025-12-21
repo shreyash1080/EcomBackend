@@ -1,4 +1,5 @@
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using System;
@@ -23,6 +24,5 @@ namespace Application.Interfaces.ECommerce.Orders
         Task<ServiceResponse<bool>> UpdateOrderStatus(long orderId, byte orderStatusId);
 
         Task<ServiceResponse<List<OrderDetailsResponse>>> GetOrderDetailsByUserId(long userId);
-        Task<ServiceResponse<bool>> AddProductRatingAsync(ProductReviewModel reviewModel);
     }
 }

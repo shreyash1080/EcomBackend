@@ -1,4 +1,4 @@
-﻿using Application.Models.Ecommerce.Orders;
+﻿using Application.Models.Ecommerce.Reviews;
 using HotChocolate.Types;
 
 namespace API.GraphQl.Ecommerce.Orders.Types.InputType
