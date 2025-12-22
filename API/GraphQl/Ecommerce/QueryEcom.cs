@@ -7,6 +7,7 @@ using Application.Models.Ecommerce.Orders;
 using Application.Models.Ecommerce.Reviews;
 using Application.Models.Ecommerce.Users;
 using Common.Response;
+using Core.Entities.Ecommerce;
 
 namespace API.GraphQl.ECommerce 
 {
@@ -17,7 +18,7 @@ namespace API.GraphQl.ECommerce
         public async Task<string> GetEcomUserLoginAsync(
              string email,
              string password,
-             [Service] IUserServices userService) 
+             [Service] IUserServices userService)
         {
             return await userService.GetUserLoginServiceAsync(email, password, "Customer");
         }
@@ -26,7 +27,7 @@ namespace API.GraphQl.ECommerce
         public async Task<ServiceResponse<List<EcomProductModel>>> GetEcomProductsAsync(
             List<string> category,
             int limit,
-            [Service] IEcomProductService productService) 
+            [Service] IEcomProductService productService)
         {
             return await productService.GetEcomProductsAsync(category, limit);
         }
@@ -42,7 +43,7 @@ namespace API.GraphQl.ECommerce
         [GraphQLName("GetAvailableOffers")]
         public async Task<ServiceResponse<List<AvailableOffersModel>>> GetAvailableOffers(
             int productId,
-            [Service] IEcomProductService productService) 
+            [Service] IEcomProductService productService)
         {
             return await productService.GetAvailableOffers(productId);
         }
@@ -50,7 +51,7 @@ namespace API.GraphQl.ECommerce
         [GraphQLName("GetSearchProductAsync")]
         public async Task<ServiceResponse<List<SearchProductModel>>> SearchProductAsync(
             string searchTerm,
-            [Service] IEcomProductService productService) 
+            [Service] IEcomProductService productService)
         {
             return await productService.SearchProductAsync(searchTerm);
         }
@@ -70,9 +71,7 @@ namespace API.GraphQl.ECommerce
         }
 
         [GraphQLName("getProductReviews")]
-        public async Task<ProductReviewsGraphResponse> GetProductReviews(
-               long productId,
-               [Service] IReviewServices reviewService)
+        public async Task<ProductReviewsGraphResponse> GetProductReviews(long productId, [Service] IReviewServices reviewService)
         {
             var result = await reviewService.GetReviewByProductId(productId);
 
@@ -89,5 +88,19 @@ namespace API.GraphQl.ECommerce
 
         }
 
+
+        [GraphQLName("GetProductsWithFilterAsync")]
+        public async Task<ServiceResponse<PaginatedResult<EcomProductModel>>> GetProductsWithFilterAsync(int page, int pageSize, ProductFilterInput filter,
+            [Service] IEcomProductService productService)
+        {
+            var result = await productService.GetProductsWithFilterAsync(filter, page, pageSize);
+
+            if (result.Success == false)
+            {
+                throw new GraphQLException(result.Message);
+            }
+            return result;
+
+        }
     }
 }

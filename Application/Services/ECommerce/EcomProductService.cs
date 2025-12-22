@@ -3,6 +3,7 @@ using Application.Models.Ecommerce;
 using Application.Models.Ecommerce.Orders;
 using AutoMapper;
 using Common.Response;
+using Core.Entities.Ecommerce;
 using Core.Interfaces.Ecommerce;
 
 
@@ -126,7 +127,34 @@ namespace Application.Services.ECommerce
             };
         }
 
+        public async Task<ServiceResponse<PaginatedResult<EcomProductModel>>> GetProductsWithFilterAsync(ProductFilterInput filter, int page, int pageSize)
+        {
+            var paginatedProducts = await _repository.GetProductsWithFilterAsync(filter, page, pageSize);
+            if (paginatedProducts == null || !paginatedProducts.Items.Any())
+            {
+                return new ServiceResponse<PaginatedResult<EcomProductModel>>
+                {
+                    Data = null,
+                    Message = "No products found with the specified filter.",
+                    Success = false
+                };
+            }
+            var productModels = _mapper.Map<List<EcomProductModel>>(paginatedProducts.Items);
+            var paginatedResultModel = new PaginatedResult<EcomProductModel>
+            {
+                Items = productModels,
+                TotalCount = paginatedProducts.TotalCount,
+                PageSize = paginatedProducts.PageSize,
+                PageNumber = paginatedProducts.PageNumber
 
+            };
+            return new ServiceResponse<PaginatedResult<EcomProductModel>>
+            {
+                Data = paginatedResultModel,
+                Message = "Products fetched successfully.",
+                Success = true
+            };
+        }
 
 
     }
