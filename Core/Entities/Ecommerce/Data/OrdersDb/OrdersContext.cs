@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Core.Entities.Ecommerce.Data.OrdersDb;
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
@@ -30,6 +31,10 @@ public partial class OrdersContext : DbContext
     public virtual DbSet<PaymentMethodType> PaymentMethodTypes { get; set; }
 
     public virtual DbSet<PaymentStatusType> PaymentStatusTypes { get; set; }
+
+    public virtual DbSet<ProductReview> ProductReviews { get; set; }
+
+    public virtual DbSet<ReviewImage> ReviewImages { get; set; }
 
     public virtual DbSet<VwOrderSummary> VwOrderSummaries { get; set; }
 
@@ -121,6 +126,23 @@ public partial class OrdersContext : DbContext
         modelBuilder.Entity<PaymentStatusType>(entity =>
         {
             entity.HasKey(e => e.PaymentStatusId).HasName("PK__PaymentS__34F8AC3F0E5708FA");
+        });
+
+        modelBuilder.Entity<ProductReview>(entity =>
+        {
+            entity.HasKey(e => e.ReviewId).HasName("PK__ProductR__74BC79CEF45D0A17");
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getutcdate())");
+            entity.Property(e => e.IsApproved).HasDefaultValue(true);
+
+            entity.HasOne(d => d.OrderItem).WithMany(p => p.ProductReviews).HasConstraintName("FK_Reviews_OrderItems");
+        });
+
+        modelBuilder.Entity<ReviewImage>(entity =>
+        {
+            entity.HasKey(e => e.ImageId).HasName("PK__ReviewIm__7516F70C6418619B");
+
+            entity.HasOne(d => d.Review).WithMany(p => p.ReviewImages).HasConstraintName("FK_ReviewImages_ProductReviews");
         });
 
         modelBuilder.Entity<VwOrderSummary>(entity =>

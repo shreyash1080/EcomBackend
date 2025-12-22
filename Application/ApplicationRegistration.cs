@@ -3,11 +3,13 @@ using Application.Interfaces.AdminDashboard;
 using Application.Interfaces.EcomAdmin;
 using Application.Interfaces.ECommerce;
 using Application.Interfaces.ECommerce.Orders;
+using Application.Interfaces.ECommerce.Reviews;
 using Application.Interfaces.ECommerce.Users;
 using Application.Service.UserService;
 using Application.Services.AdminDashboard;
 using Application.Services.ECommerce;
 using Application.Services.ECommerce.Orders;
+using Application.Services.ECommerce.Reviews;
 using Application.Services.ECommerce.Users;
 using Infrastructure.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +30,7 @@ namespace Application
             services.AddScoped<IOrderServices, OrderServices>();
             services.AddScoped<IEcomUserServices, EcomUserService>();
             services.AddScoped<IEmailService, SendGridEmailService>();
+            services.AddScoped<IReviewServices,ReviewServices>();    
 
             // --- 3. AUTOMAPPER ---
             // Ensure ProductMappingProfile exists in this assembly

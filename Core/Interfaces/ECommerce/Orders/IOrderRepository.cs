@@ -1,5 +1,6 @@
 using Core.Entities.Ecommerce;
 using Core.Entities.Ecommerce.Data.OrdersDb;
+using System.Threading.Tasks;
 
 namespace Core.Interfaces.Ecommerce.Orders
 {
@@ -18,5 +19,6 @@ namespace Core.Interfaces.Ecommerce.Orders
         Task<Order> GetOrderByIdAsync(long orderId);
 
         Task<(List<Order> Orders, List<OrderItemWithProduct> Items, List<OrderAddress> Addresses)> GetOrdersWithDetailsAsync(long customerId);
+
     }
 }

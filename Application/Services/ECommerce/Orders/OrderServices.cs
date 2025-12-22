@@ -1,12 +1,14 @@
 using Application.Interfaces;
 using Application.Interfaces.ECommerce.Orders;
 using Application.Models.Ecommerce.Orders;
+using Application.Models.Ecommerce.Reviews;
 using AutoMapper;
 using Common.Response;
 using Core.Entities.Ecommerce.Data.OrdersDb;
 using Core.Interfaces;
 using Core.Interfaces.Ecommerce.Orders;
 using Core.Interfaces.ECommerce.InventoryService;
+using HotChocolate.Types;
 using KafkaProducer.Avro.Generated; 
 using KafkaProducer.Topic;
 using Microsoft.Extensions.Logging;
@@ -16,6 +18,8 @@ using SendGrid.Helpers.Mail;
 using StackExchange.Redis;
 using System;
 using System.CodeDom.Compiler;
+using System.IO;
+using System.IO.Pipelines;
 using static Application.Models.Enums.Enums;
 using static HotChocolate.ErrorCodes;
 using Order = Core.Entities.Ecommerce.Data.OrdersDb.Order;
@@ -81,7 +85,7 @@ namespace Application.Services.ECommerce.Orders
                     return new ServiceResponse<OrderModel>
                     {
                         Success = false,
-                        Message = $"Order Failed: Currently ",
+                        Message = $"Something went wrong. We are placing your order again..",
                         Data = null
                     };
                 }
@@ -91,7 +95,7 @@ namespace Application.Services.ECommerce.Orders
                 orderEntity.TrackingNumber = Guid.NewGuid().ToString();
                 orderEntity.OrderStatusId = 1; // Pending
                 orderEntity.PaymentStatusId = 1; // Pending
-                orderEntity.PaymentMethodId = 1; // e.g., Credit Card
+                orderEntity.PaymentMethodId = 1; // e.g. Credit Card
 
                 // Prepare the Outbox Event (Service Logic)
                 var orderPayload = MapToAvroPayload(orderEntity);
@@ -125,7 +129,7 @@ namespace Application.Services.ECommerce.Orders
                 return new ServiceResponse<OrderModel>
                 {
                     Data = resultModel,
-                    Message = "Order created successfully.",
+                    Message = "Order placed successfully.",
                     Success = true
                 };
             }
@@ -286,7 +290,6 @@ namespace Application.Services.ECommerce.Orders
                 Success = true
             };
         }
-
 
 
         private OrderEvent MapToAvroPayload(Order newOrder)

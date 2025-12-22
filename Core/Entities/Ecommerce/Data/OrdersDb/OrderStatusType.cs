@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Core.Entities.Ecommerce.Data.OrdersDb;
 
+
 [Index("Name", Name = "UQ__OrderSta__737584F62AA8FAB3", IsUnique = true)]
 public partial class OrderStatusType
 {
