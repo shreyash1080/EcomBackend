@@ -182,7 +182,43 @@ namespace Infrastructure.Repositories.Ecommerce
                         var attr = filter.Attributes[i];
                         string keyParam = $"@Key{i}";
                         string valParam = $"@Values{i}";
+                        if (attr.Key == "Rating")
+                        {
+                            int minRating = attr.Values.Select(v => int.Parse(v)).Min();
+                            string ratingParam = $"@MinRating{i}";
 
+                            whereBuilder.Append($@" AND EXISTS (
+                        SELECT 1 FROM [Orders].[dbo].[ProductReviews] pr 
+                        WHERE pr.ProductId = p.Id 
+                        AND pr.RatingValue >= {ratingParam} 
+                        )");
+
+                            parameters.Add(ratingParam, minRating);
+                            continue;
+                        }
+
+                        if (attr.Key == "Discount")
+                        {
+                            int minDiscount = attr.Values.Select(v => int.Parse(v)).Min();
+                            string discountParam = $"@MinDiscount{i}";
+
+                            whereBuilder.Append($@" AND p.Discount >= {discountParam} ");
+
+                            parameters.Add(discountParam, minDiscount);
+                            continue;
+                        }
+                        if(attr.Key == "Brand")
+                        {
+                            whereBuilder.Append($@" AND p.Supplier IN {valParam} ");
+                            parameters.Add(valParam, attr.Values);
+                            continue;
+                        }
+                        if(attr.Key == "Available")
+                        {
+                            bool isAvailable = attr.Values.Any(v => v.Equals("true", StringComparison.OrdinalIgnoreCase));
+                            whereBuilder.Append(" AND p.Stock = 0");
+                            continue;
+                        }
                         whereBuilder.Append($@" AND EXISTS (
                                     SELECT 1 FROM [ProductDb].[dbo].[ProductAttributes] pa 
                                     WHERE pa.ProductId = p.Id 
@@ -230,8 +266,6 @@ namespace Infrastructure.Repositories.Ecommerce
                productDictionary.Add(currentProduct.Id.Value, currentProduct);
            }
 
-           // FIX 1: Check if productImage is valid AND has a real ID
-           // If the LEFT JOIN finds no image, productImage might be not null but have Id=0
            if (productImage != null && productImage.Id > 0)
            {
                currentProduct.ProductImages.Add(productImage);
@@ -240,8 +274,6 @@ namespace Infrastructure.Repositories.Ecommerce
            return currentProduct;
        },
        parameters,
-       // FIX 2: Change this from "MimeType" to "Id"
-       // Dapper will look for the *second* column named "Id" in the result set and split there.
        splitOn: "Id"
    );
 
