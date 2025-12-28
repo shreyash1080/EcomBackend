@@ -1,18 +1,21 @@
 ﻿using Application.Models.AdminDashboard;
 
-public class ProductAttributeInputType : InputObjectType<ProductAttributesModel>
+namespace API.GraphQl.AdminDashboard.Types.InputType
 {
-    protected override void Configure(IInputObjectTypeDescriptor<ProductAttributesModel> descriptor)
+    public class ProductAttributeInputType : InputObjectType<ProductAttributesModel>
     {
-        descriptor.Name("ProductAttributeInput");
+        protected override void Configure(IInputObjectTypeDescriptor<ProductAttributesModel> descriptor)
+        {
+            descriptor.Name("ProductAttributeInput");
 
-        descriptor.Field(t => t.AttributeName)
-            .Type<NonNullType<StringType>>();
+            descriptor.Field(t => t.AttributeName)
+                .Type<NonNullType<StringType>>();
 
-        descriptor.Field(t => t.AttributeValue)
-            .Type<NonNullType<StringType>>();
+            descriptor.Field(t => t.AttributeValue)
+                .Type<NonNullType<StringType>>();
 
-        descriptor.Ignore(t => t.Id);
-        descriptor.Ignore(t => t.ProductId);
+            descriptor.Ignore(t => t.Id);
+            descriptor.Ignore(t => t.ProductId);
+        }
     }
 }

@@ -57,7 +57,6 @@ namespace Application.Services.AdminDashboard
                             await _inventoryLock.SetInitialStockAsync(productModel.Id.Value, productModel.Stock);
                         }
                     
-
                     return new ServiceResponse<ProductModel>
                     {
                         Data = _mapper.Map<ProductModel>(product),
@@ -66,29 +65,12 @@ namespace Application.Services.AdminDashboard
                     };
                 }
 
-
-              
-
-
-
-                if (productId == null)
+                return new ServiceResponse<ProductModel>
                 {
-                    return new ServiceResponse<ProductModel>
-                    {
-                        Data = null,
-                        Message = "Failed to insert product.",
-                        Success = false
-                    };
-                }
-                else
-                {
-                    return new ServiceResponse<ProductModel>
-                    {
-                        Data = _mapper.Map<ProductModel>(productModel),
-                        Message = "Product inserted successfully.",
-                        Success = true
-                    };
-                }
+                    Data = null,
+                    Message = "Failed to insert product.",
+                    Success = false
+                };
             }
             catch (Exception ex)
             {
