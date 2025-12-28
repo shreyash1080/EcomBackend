@@ -8,7 +8,6 @@ namespace Core.Interfaces.Ecommerce.Orders
     public interface IReviewRepository
     {
        
-
         Task<bool> AddProductRatingAsync(ProductReview rating);
 
         Task<List<ProductReviewReadModel>> GetReviewByProductId(long productId);

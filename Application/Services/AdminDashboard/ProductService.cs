@@ -4,6 +4,7 @@ using Application.Models.AdminDashboard;
 using AutoMapper;
 using Common.Response;
 using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 using Core.Interfaces.AdminDashboard;
 using Core.Interfaces.ECommerce.InventoryService;
 using KafkaProducer.Publisher;
@@ -31,49 +32,45 @@ namespace Application.Services.AdminDashboard
         public async Task<List<ProductModel>> GetProductsAsync(int UserId)
         {
             var products = await _repository.GetProductsAsync(UserId);
-            // Map Product to ProductModel
             var productModels = _mapper.Map<List<ProductModel>>(products);
             return productModels;
         }
 
-        public async Task<ServiceResponse<ProductModel>> AddProductServiceAsync(ProductModel productModel)
+        public async Task<ServiceResponse<ProductModel>> AddProductServiceAsync(ProductModel productModel, IEnumerable<ProductAttributesModel>? attributesModel)
         {
             try
             {
 
                 var product = _mapper.Map<Product>(productModel);
+                var attributes = _mapper.Map<IEnumerable<ProductAttributes>>(attributesModel);
 
-                // 🔹 Save product to database
-                var savedProduct = await _repository.AddProductAsync(product);
+             
+                var productId = await _repository.AddProductAsync(product, attributes);
 
-
-
-                if (savedProduct != null && savedProduct.Id.HasValue && savedProduct.Stock.HasValue)
+                if (productId > 0)
                 {
-                    // Ensure Redis is updated before returning "Success"
-                    await _inventoryLock.SetInitialStockAsync(savedProduct.Id.Value, savedProduct.Stock.Value);
-                }
+                    product.Id = productId;
 
-
-
-                if (savedProduct == null)
-                {
+                    if (productModel.Id.HasValue && productModel.Stock > 0)
+                        {
+                            // SYNC REDIS WITH NEW STOCK
+                            await _inventoryLock.SetInitialStockAsync(productModel.Id.Value, productModel.Stock);
+                        }
+                    
                     return new ServiceResponse<ProductModel>
                     {
-                        Data = null,
-                        Message = "Failed to insert product.",
-                        Success = false
-                    };
-                }
-                else
-                {
-                    return new ServiceResponse<ProductModel>
-                    {
-                        Data = _mapper.Map<ProductModel>(savedProduct),
+                        Data = _mapper.Map<ProductModel>(product),
                         Message = "Product inserted successfully.",
                         Success = true
                     };
                 }
+
+                return new ServiceResponse<ProductModel>
+                {
+                    Data = null,
+                    Message = "Failed to insert product.",
+                    Success = false
+                };
             }
             catch (Exception ex)
             {

@@ -21,6 +21,11 @@ namespace Application.Models.Ecommerce
         public string Supplier { get; set; } = null!;
         public decimal? Discount { get; set; }
 
+
+        //Rating
+        public decimal AvgRating { get; set; }
+        public int ReviewCount { get; set; }
+
         public List<GetProductImageModel>? ProductImages { get; set; }
     }
 }

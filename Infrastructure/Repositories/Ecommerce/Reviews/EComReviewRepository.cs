@@ -24,6 +24,20 @@ namespace Infrastructure.Repositories.Ecommerce.Reviews
         {
             await _ordersContext.ProductReviews.AddAsync(rating);
             var result = await _ordersContext.SaveChangesAsync();
+
+
+            var connection = _ordersContext.Database.GetDbConnection();
+
+            var updateSql = @"
+                    UPDATE [ProductDb].[dbo].[Products]
+                    SET 
+                        AvgRating = (SELECT AVG(CAST(RatingValue AS DECIMAL(3,2))) FROM ProductReviews WHERE ProductId = @Pid),
+                        ReviewCount = (SELECT COUNT(*) FROM ProductReviews WHERE ProductId = @Pid)
+                    WHERE Id = @Pid";
+
+            // Pass the ProductId from the 'rating' object you just saved
+            await connection.ExecuteAsync(updateSql, new { Pid = rating.ProductId });
+
             return result > 0;
         }
 

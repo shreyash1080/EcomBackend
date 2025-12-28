@@ -1,6 +1,8 @@
 using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 using Core.Interfaces.AdminDashboard;
 using Dapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SendGrid;
 using System.Data;
@@ -53,52 +55,59 @@ namespace Infrastructure.Repositories.AdminDashboard
             return products;
         }
 
-        public async Task<Product> AddProductAsync(Product product)
+        public async Task<int> AddProductAsync(Product product,IEnumerable<ProductAttributes>? attributes)
         {
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
 
-            using var command = new SqlCommand("AddProduct", connection)
+            using var cmd = new SqlCommand("AddProduct", connection)
             {
                 CommandType = CommandType.StoredProcedure
             };
 
-            command.Parameters.AddWithValue("@Name", product.Name);
-            command.Parameters.AddWithValue("@Price", product.Price);
-            command.Parameters.AddWithValue("@Description", (object)product.Description ?? DBNull.Value);
-            command.Parameters.AddWithValue("@Stock", product.Stock);
-            command.Parameters.AddWithValue("@IsAvailable", product.IsAvailable);
-            command.Parameters.AddWithValue("@Category", (object)product.Category ?? DBNull.Value);
-            command.Parameters.AddWithValue("@SkuId", (object)product.SkuID ?? DBNull.Value);
-            command.Parameters.AddWithValue("@Supplier", (object)product.Supplier ?? DBNull.Value);
-            command.Parameters.AddWithValue("@Discount", product.Discount);
-            command.Parameters.AddWithValue("@UserID", product.UserId);
-            command.Parameters.AddWithValue("@ProductImageId", (object)product.ProductImageId ?? DBNull.Value);
+            // Product UDT
+            var productTable = new DataTable();
+            productTable.Columns.Add("Name", typeof(string));
+            productTable.Columns.Add("Price", typeof(decimal));
+            productTable.Columns.Add("Description", typeof(string));
+            productTable.Columns.Add("Stock", typeof(int));
+            productTable.Columns.Add("IsAvailable", typeof(bool));
+            productTable.Columns.Add("Category", typeof(string));
+            productTable.Columns.Add("SkuId", typeof(string));
+            productTable.Columns.Add("Supplier", typeof(string));
+            productTable.Columns.Add("Discount", typeof(decimal));
+            productTable.Columns.Add("UserID", typeof(int));
+            productTable.Columns.Add("ProductImageId", typeof(int));
 
-            using var reader = await command.ExecuteReaderAsync();
+            productTable.Rows.Add(
+                product.Name, product.Price, product.Description,
+                product.Stock, product.IsAvailable, product.Category,
+                product.SkuID, product.Supplier, product.Discount,
+                product.UserId, product.ProductImageId
+            );
 
-            if (await reader.ReadAsync())
-            {
-                return new Product
-                {
-                    Id = reader.GetInt32(reader.GetOrdinal("Id")),
-                    Name = reader.GetString(reader.GetOrdinal("Name")),
-                    Price = reader.GetDecimal(reader.GetOrdinal("Price")),
-                    CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
-                    Description = reader.IsDBNull(reader.GetOrdinal("Description")) ? null : reader.GetString(reader.GetOrdinal("Description")),
-                    Stock = reader.GetInt32(reader.GetOrdinal("Stock")),
-                    IsAvailable = reader.GetBoolean(reader.GetOrdinal("IsAvailable")),
-                    Category = reader.IsDBNull(reader.GetOrdinal("Category")) ? null : reader.GetString(reader.GetOrdinal("Category")),
-                    SkuID = reader.IsDBNull(reader.GetOrdinal("SkuId")) ? null : reader.GetString(reader.GetOrdinal("SkuId")),
-                    Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? null : reader.GetString(reader.GetOrdinal("Supplier")),
-                    Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
-                    UserId = reader.GetInt32(reader.GetOrdinal("UserID")),
-                    ProductImageId = reader.IsDBNull(reader.GetOrdinal("ProductImageId")) ? (int?)null : reader.GetInt32(reader.GetOrdinal("ProductImageId")),
-                };
-            }
 
-            return null;
+            var productParam = cmd.Parameters.AddWithValue("@Product", productTable);
+            productParam.SqlDbType = SqlDbType.Structured;
+            productParam.TypeName = "dbo.ProductUDT"; // Add this line
+
+
+            // Attribute UDT
+            var attrTable = new DataTable();
+            attrTable.Columns.Add("AttributeName", typeof(string));
+            attrTable.Columns.Add("AttributeValue", typeof(string));
+
+            if (attributes != null)
+                foreach (var a in attributes)
+                    attrTable.Rows.Add(a.AttributeName, a.AttributeValue);
+            var attrParam = cmd.Parameters.AddWithValue("@Attributes", attrTable);
+            attrParam.SqlDbType = SqlDbType.Structured;
+            attrParam.TypeName = "dbo.ProductAttributeUDT";
+
+            return Convert.ToInt32(await cmd.ExecuteScalarAsync());
         }
+
+
 
         public async Task<Product?> DeleteProductAsync(int productId)
         {

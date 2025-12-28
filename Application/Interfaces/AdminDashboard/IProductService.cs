@@ -15,8 +15,7 @@ namespace Application.Interfaces.AdminDashboard
     {
 
         Task<List<ProductModel>> GetProductsAsync(int UserId);
-        Task<ServiceResponse<ProductModel>> AddProductServiceAsync(ProductModel productInput);
-
+        Task<ServiceResponse<ProductModel>> AddProductServiceAsync(ProductModel productModel, IEnumerable<ProductAttributesModel>? attributesModel);
         Task<ServiceResponse<string>> DeleteProductServiceAsync(int productId);
 
         // Task<bool> PublishProductAsync(Product product);

@@ -59,4 +59,12 @@ namespace Application.Models.AdminDashboard
 
     }
 
+    public class ProductAttributesModel
+    {
+        public long Id { get; set; }
+        public long ProductId { get; set; }
+        public string AttributeName { get; set; } = null!;
+        public string AttributeValue { get; set; } = null!;
+    }
+
 }

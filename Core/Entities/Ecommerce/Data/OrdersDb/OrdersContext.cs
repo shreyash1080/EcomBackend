@@ -44,8 +44,13 @@ public partial class OrdersContext : DbContext
         {
             entity.HasKey(e => e.AddressTypeId).HasName("PK__AddressT__8BF56C21DAA06AB9");
         });
-
-        modelBuilder.Entity<Order>(entity =>
+        modelBuilder.Entity<EcomProductEntity>(entity =>
+        {
+            // Tell EF Core to ignore the OUTPUT clause because of the trigger
+            entity.ToTable(tb => tb.HasTrigger("trg_UpdateProductRating"));
+        });
+    
+    modelBuilder.Entity<Order>(entity =>
         {
             entity.Property(e => e.OrderDate).HasDefaultValueSql("(getdate())");
 
