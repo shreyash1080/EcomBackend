@@ -21,6 +21,10 @@ namespace Core.Entities.Ecommerce
         public decimal? Discount { get; set; }
         public int? ProductImageId { get; set; }
 
+        //Rating
+        public decimal AvgRating { get; set; }
+        public int ReviewCount { get; set; }
+
         public virtual ICollection<EcomProductImageEntity>? ProductImages { get; set; }
 
 

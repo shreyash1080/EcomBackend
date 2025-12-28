@@ -1,4 +1,5 @@
 ﻿using Core.Entities.AdminDashboard;
+using Core.Entities.Ecommerce;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +11,7 @@ namespace Core.Interfaces.AdminDashboard
     public interface IProductRepository
     {
         Task<List<Product>> GetProductsAsync(int UserId);
-        Task<Product> AddProductAsync(Product product);
+        Task<int> AddProductAsync(Product product, IEnumerable<ProductAttributes>? attributes);
         Task<Product> DeleteProductAsync(int productId);
         Task<Product> UpdateProductRepositoryAsync(Product productModel);
 

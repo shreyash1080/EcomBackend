@@ -29,6 +29,7 @@ namespace API.GraphQl
         .AddType<AddressInput>()
         .AddType<EcomUserInput>()
         .AddType<AddUserInputType>()
+        .AddType<ProductAttributeInputType>()
         .AddType<UpdateProductInputType>()
         .AddType<AvailableOffersInput>()
         .AddType<ProductReviewInput>()

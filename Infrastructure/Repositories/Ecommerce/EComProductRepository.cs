@@ -152,6 +152,7 @@ namespace Infrastructure.Repositories.Ecommerce
 
             var parameters = new DynamicParameters();
             var whereBuilder = new StringBuilder();
+            string orderBy = " ORDER BY p.CreatedAt ASC ";//DEFAULT
 
             whereBuilder.Append("WHERE p.IsAvailable = 1 ");
 
@@ -188,10 +189,10 @@ namespace Infrastructure.Repositories.Ecommerce
                             string ratingParam = $"@MinRating{i}";
 
                             whereBuilder.Append($@" AND EXISTS (
-                        SELECT 1 FROM [Orders].[dbo].[ProductReviews] pr 
-                        WHERE pr.ProductId = p.Id 
-                        AND pr.RatingValue >= {ratingParam} 
-                        )");
+                                                    SELECT 1 FROM [Orders].[dbo].[ProductReviews] pr 
+                                                    WHERE pr.ProductId = p.Id 
+                                                    AND pr.RatingValue >= {ratingParam} 
+                                                    )");
 
                             parameters.Add(ratingParam, minRating);
                             continue;
@@ -219,12 +220,36 @@ namespace Infrastructure.Repositories.Ecommerce
                             whereBuilder.Append(" AND p.Stock = 0");
                             continue;
                         }
+                        if (attr.Key == "sortBy")
+                        {
+                            string sortOption = attr.Values.FirstOrDefault();
+                            switch (sortOption)
+                            {
+                                case "1":
+                                    orderBy = " ORDER BY p.Discount DESC ";
+                                    break;
+                                case "3": // Price: Low to High
+                                    orderBy = " ORDER BY p.Price ASC ";
+                                    break;
+                                case "4": // Price: High to Low
+                                    orderBy = " ORDER BY p.Price DESC ";
+                                    break;
+                                case "5": // Price: High to Low
+                                    orderBy = " ORDER BY p.CreatedAt ASC ";
+                                    break;
+                                default:
+                                    // fallback sort
+                                    orderBy = " ORDER BY p.CreatedAt ASC ";
+                                    break;
+                            }
+                            continue;
+                        }
                         whereBuilder.Append($@" AND EXISTS (
-                                    SELECT 1 FROM [ProductDb].[dbo].[ProductAttributes] pa 
-                                    WHERE pa.ProductId = p.Id 
-                                    AND pa.AttributeName = {keyParam} 
-                                    AND pa.AttributeValue IN {valParam}
-                                    ) ");
+                                                SELECT 1 FROM [ProductDb].[dbo].[ProductAttributes] pa 
+                                                WHERE pa.ProductId = p.Id 
+                                                AND pa.AttributeName = {keyParam} 
+                                                AND pa.AttributeValue IN {valParam}
+                                                ) ");
 
                         parameters.Add(keyParam, attr.Key);
                         parameters.Add(valParam, attr.Values);
@@ -241,13 +266,12 @@ namespace Infrastructure.Repositories.Ecommerce
             query.Append($@"
                             SELECT 
                                 p.[Id], p.[Name], p.[Price], p.[Description], p.[Category], 
-                                p.[SkuId], p.[Supplier], p.[Discount], p.[ProductImageId],i.[Id],
-                                i.[MimeType], 
-                                i.[ImageData]
+                                p.[SkuId], p.[Supplier], p.[Discount], p.[ProductImageId],p.[AvgRating],p.[ReviewCount],i.[Id],
+                                i.[MimeType], i.[ImageData]
                             FROM [ProductDb].[dbo].[Products] p
                             LEFT JOIN [ProductDb].[dbo].[ProductImages] i ON p.ProductImageId = i.Id
                             {whereClause}
-                            ORDER BY p.CreatedAt DESC 
+                            {orderBy}
                             OFFSET @Skip ROWS FETCH NEXT @Limit ROWS ONLY");
 
             parameters.Add("Skip", (page - 1) * pageSize);

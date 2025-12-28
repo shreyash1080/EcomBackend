@@ -26,10 +26,10 @@ namespace API.GraphQl.AdminDashboard
             return result;
         }
 
-        [Authorize]
-        public async Task<ServiceResponse<ProductModel>> AddProductAsync(ProductModel productModel, [Service] IProductService productService)
+       // [Authorize]
+        public async Task<ServiceResponse<ProductModel>> AddProductAsync(ProductModel productModel, IEnumerable<ProductAttributesModel> productAttributesModels, [Service] IProductService productService)
         {
-            return await productService.AddProductServiceAsync(productModel);
+            return await productService.AddProductServiceAsync(productModel, productAttributesModels);
         }
 
         [Authorize]

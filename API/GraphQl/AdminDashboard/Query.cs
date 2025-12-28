@@ -16,7 +16,7 @@ namespace API.GraphQl.AdminDashboard
         [GraphQLName("GetProductsAsync")]
         public async Task<List<ProductModel>> GetProductsAsync(
               int UserId,
-              [Service] IProductService productService) // <-- Inject here
+              [Service] IProductService productService) 
         {
             return await productService.GetProductsAsync(UserId);
         }

@@ -22,6 +22,10 @@ namespace Application.AutoMapping
             CreateMap< AvailableOffers, AvailableOffersModel>();
             CreateMap<SearchProduct, SearchProductModel>();
             CreateMap<SearchProductModel, SearchProduct>();
+
+            CreateMap<ProductAttributesModel, ProductAttributes>();
+            CreateMap<ProductAttributesModel, ProductAttributes>()
+                .ReverseMap();
         }
     }
 }
