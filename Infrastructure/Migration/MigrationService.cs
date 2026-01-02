@@ -4,8 +4,8 @@ using System;
 using System.ComponentModel;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using Microsoft.Extensions.Logging;
-using Infrastructure.Migration.AdminDashboard;
-using Infrastructure.Migration.ECommerce.Orders;
+using Infrastructure.Migrations.AdminDashboard;
+using Infrastructure.Migrations.ECommerce.Orders;
 
 namespace Infrastructure.Migrations
 {

@@ -22,5 +22,7 @@ namespace Application.Interfaces.AdminDashboard
         Task<ServiceResponse<UpdateProductModel>> UpdateProductServiceAsync(UpdateProductModel productModel);
 
         Task<ServiceResponse<ProductImage>> UploadProductImageServiceAsync(ProductImageModel model);
+
+        Task<ServiceResponse<List<DashboardWidgetModel>>> GetDashboardLayoutServiceAsync();
     }
 }

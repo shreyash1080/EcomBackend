@@ -1,5 +1,5 @@
 ﻿using FluentMigrator;
-namespace Infrastructure.Migration.ECommerce
+namespace Infrastructure.Migrations.ECommerce
 {
     [Migration(2025093001)]
     public class CreateAvailableOffersTable : FluentMigrator.Migration

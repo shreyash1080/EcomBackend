@@ -18,6 +18,8 @@ using Infrastructure.Repositories.Ecommerce.Users;
 using Infrastructure.Service.InventoryLockService;
 using Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RedLockNet;
@@ -40,6 +42,7 @@ namespace Infrastructure
 
             services.AddDbContext<OrdersContext>(options => options.UseSqlServer(orderConn));
             services.AddDbContext<UsersContext>(options => options.UseSqlServer(userConn));
+            services.AddDbContext<ApplicationDbContext>(options =>options.UseSqlServer(ecomAdminConn));
 
             services.AddScoped<IProductRepository>(provider => new ProductRepository(defaultConn));
             services.AddScoped<IEcomProductRepository>(provider => new EComProductRepository(defaultConn));
@@ -48,10 +51,17 @@ namespace Infrastructure
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IEcomUserRepository, EcomUserRepository>();
             services.AddScoped<IReviewRepository, EComReviewRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
 
             var redisSection = configuration.GetSection("RedisSettings");
             var redisUrl = redisSection.GetValue<string>("Url") ?? "localhost:6379";
 
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisUrl;
+                options.InstanceName = "EcomDashboard_"; // Optional prefix
+            });
             var configOptions = ConfigurationOptions.Parse(redisUrl);
             configOptions.AbortOnConnectFail = false;
             services.AddSingleton<IConnectionMultiplexer>(sp =>
@@ -66,6 +76,9 @@ namespace Infrastructure
             services.AddSingleton<IInventoryLockService, InventoryLockService>();
 
             MigrationService.RunMigrations(defaultConn);
+
+
+
 
             return services;
         }

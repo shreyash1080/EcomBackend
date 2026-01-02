@@ -25,6 +25,8 @@ namespace Core.Entities.Ecommerce
         public decimal AvgRating { get; set; }
         public int ReviewCount { get; set; }
 
+        public virtual ICollection<ProductAttributes>? ProductAttributes { get; set; }
+
         public virtual ICollection<EcomProductImageEntity>? ProductImages { get; set; }
 
 

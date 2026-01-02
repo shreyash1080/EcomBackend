@@ -99,7 +99,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
     <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
-    <ProjectReference Include="..\KafkaProducer\KafkaProducer.csproj" />
+    <ProjectReference Include="..\KafkaProducer\Kafka.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="GraphQl\EcomAdmin\Types\" />

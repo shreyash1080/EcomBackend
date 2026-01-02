@@ -1,6 +1,6 @@
 ﻿using FluentMigrator;
 
-namespace Infrastructure.Migration.AdminDashboard
+namespace Infrastructure.Migrations.AdminDashboard
 {
     [Migration(20250412)]
     public class _20250415_RemoveCategoryTable : FluentMigrator.Migration
