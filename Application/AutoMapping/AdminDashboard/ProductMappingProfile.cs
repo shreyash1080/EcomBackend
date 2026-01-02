@@ -26,6 +26,9 @@ namespace Application.AutoMapping
             CreateMap<ProductAttributesModel, ProductAttributes>();
             CreateMap<ProductAttributesModel, ProductAttributes>()
                 .ReverseMap();
+
+            CreateMap<DashboardWidget, DashboardWidgetModel>();
+            CreateMap<DashboardWidgetModel, DashboardWidget>();
         }
     }
 }

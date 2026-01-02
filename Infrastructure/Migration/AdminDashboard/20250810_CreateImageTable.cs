@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Infrastructure.Migration.AdminDashboard
+namespace Infrastructure.Migrations.AdminDashboard
 {
     [FluentMigrator.Migration(20250810)]
     public class CreateImageTable : FluentMigrator.Migration

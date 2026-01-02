@@ -1,6 +1,6 @@
 ﻿using FluentMigrator;
 
-namespace Infrastructure.Migration.ECommerce.Orders
+namespace Infrastructure.Migrations.ECommerce.Orders
 {
     [Migration(20250602)]
     public class OrdersTable : FluentMigrator.Migration

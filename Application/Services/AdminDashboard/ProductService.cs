@@ -17,15 +17,17 @@ namespace Application.Services.AdminDashboard
         private readonly ITopicPublisher _topicPublisher;
         private readonly IMapper _mapper;
         private readonly IInventoryLockService _inventoryLock;
+        private readonly IDashboardRepository _dashboardRepository;
 
 
 
-        public ProductService(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper, IInventoryLockService inventoryLockService)
+        public ProductService(IProductRepository repository, ITopicPublisher topicPublisher, IMapper mapper, IInventoryLockService inventoryLockService,IDashboardRepository dashboardRepository)
         {
             _repository = repository;
             _topicPublisher = topicPublisher;
             _mapper = mapper;
             _inventoryLock = inventoryLockService;
+            _dashboardRepository = dashboardRepository;
 
         }
 
@@ -214,5 +216,46 @@ namespace Application.Services.AdminDashboard
             }
         }
 
-    }
+
+
+        public async Task<ServiceResponse<List<DashboardWidgetModel>>> GetDashboardLayoutServiceAsync()
+        {
+            try
+            {
+                // 1. Call the Repository Method
+                var widgets = await _dashboardRepository.GetDashboardLayoutAsync();
+
+                var mappedWidgets = _mapper.Map<List<DashboardWidgetModel>>(widgets);
+
+                // 2. Handle empty results (Optional but good practice)
+                if (widgets == null || widgets.Count == 0)
+                {
+                    return new ServiceResponse<List<DashboardWidgetModel>>
+                    {
+                        Success = true,
+                        Message = "No active widgets found for the dashboard.",
+                        Data = new List<DashboardWidgetModel>()
+                    };
+                }
+
+                // 3. Return Success Response with Data
+                return new ServiceResponse<List<DashboardWidgetModel>>
+                {
+                    Success = true,
+                    Message = "Dashboard layout loaded successfully.",
+                    Data = mappedWidgets
+                };
+            }
+            catch (Exception ex)
+            {
+                // 4. Log and Return Error Response
+                return new ServiceResponse<List<DashboardWidgetModel>>
+                {
+                    Success = false,
+                    Message = $"Failed to load dashboard: {ex.Message}",
+                    Data = null
+                };
+            }
+        }
+        }
 }

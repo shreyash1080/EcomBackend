@@ -29,34 +29,30 @@ namespace Infrastructure.Repositories.Ecommerce
             await connection.OpenAsync();
 
             var parameters = new DynamicParameters();
-            parameters.Add("@productId", productId, DbType.Int32);
-            var productDict = new Dictionary<int, EcomProductEntity>();
+            parameters.Add("@ProductId", productId, DbType.Int32);
 
-            var products = await connection.QueryAsync<EcomProductEntity, EcomProductImageEntity, EcomProductEntity>(
+            // Use QueryMultipleAsync to fetch multiple result sets in one database roundtrip
+            using var multi = await connection.QueryMultipleAsync(
                 "GetProductById",
-                (p, img) =>
-                {
-                    if (!productDict.TryGetValue(p.Id.Value, out var currentProduct))
-                    {
-                        currentProduct = p;
-                        currentProduct.ProductImages = new List<EcomProductImageEntity>();
-                        productDict.Add(p.Id.Value, currentProduct);
-                    }
-
-                    if (img != null)
-                    {
-                        currentProduct.ProductImages.Add(img);
-                    }
-
-                    return currentProduct;
-                },
                 parameters,
-                commandType: CommandType.StoredProcedure,
-                splitOn: "ImageId"
+                commandType: CommandType.StoredProcedure
             );
 
-            return productDict.Values.FirstOrDefault();
+            // 1. Read Product
+            var product = await multi.ReadFirstOrDefaultAsync<EcomProductEntity>();
 
+            if (product != null)
+            {
+                // 2. Read Images directly into the list
+                var images = await multi.ReadAsync<EcomProductImageEntity>();
+                product.ProductImages = images.ToList();
+
+                // 3. Read Attributes directly into the list
+                var attributes = await multi.ReadAsync<ProductAttributes>();
+                product.ProductAttributes = attributes.ToList();
+            }
+
+            return product;
         }
 
         public async Task<IEnumerable<EcomProductEntity>> GetEcomProductsAsync(List<string> categories, int limit)

@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastru
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{678AB172-CBBF-45B1-9479-DECFCAEB9721}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafkaProducer", "KafkaProducer\KafkaProducer.csproj", "{636CA538-9C66-4A77-85CC-16171CEAA7E8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kafka", "KafkaProducer\Kafka.csproj", "{636CA538-9C66-4A77-85CC-16171CEAA7E8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Outbox.Worker", "Outbox.Worker\Outbox.Worker.csproj", "{F62B81AF-3C04-28A7-28C5-E82511D6FDFE}"
 EndProject

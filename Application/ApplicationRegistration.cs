@@ -31,7 +31,7 @@ namespace Application
             services.AddScoped<IEcomUserServices, EcomUserService>();
             services.AddScoped<IEmailService, SendGridEmailService>();
             services.AddScoped<IReviewServices,ReviewServices>();    
-
+            
             // --- 3. AUTOMAPPER ---
             // Ensure ProductMappingProfile exists in this assembly
             services.AddAutoMapper(typeof(ApplicationRegistration).Assembly);

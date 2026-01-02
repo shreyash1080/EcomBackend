@@ -1,6 +1,6 @@
 ﻿using FluentMigrator;
 
-namespace Infrastructure.Migration.AdminDashboard
+namespace Infrastructure.Migrations.AdminDashboard
 {
     [Migration(20250410)]
     public class CreateProductsTable : FluentMigrator.Migration

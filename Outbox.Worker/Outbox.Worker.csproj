@@ -19,6 +19,6 @@
     <ProjectReference Include="..\Application\Application.csproj" />
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
-    <ProjectReference Include="..\KafkaProducer\KafkaProducer.csproj" />
+    <ProjectReference Include="..\KafkaProducer\Kafka.csproj" />
   </ItemGroup>
 </Project>

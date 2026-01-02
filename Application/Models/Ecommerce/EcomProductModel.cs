@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Application.Models.AdminDashboard;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -25,6 +26,8 @@ namespace Application.Models.Ecommerce
         //Rating
         public decimal AvgRating { get; set; }
         public int ReviewCount { get; set; }
+
+        public List<ProductAttributesModel>? ProductAttributes { get; set; }
 
         public List<GetProductImageModel>? ProductImages { get; set; }
     }

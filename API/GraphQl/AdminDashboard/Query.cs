@@ -5,6 +5,7 @@ using Application.Interfaces.ECommerce.Users;
 using Application.Models.AdminDashboard;
 using Application.Models.Ecommerce.Orders;
 using Common.Response;
+using Core.Interfaces.AdminDashboard;
 using HotChocolate.Authorization;
 
 namespace API.GraphQl.AdminDashboard 
@@ -36,6 +37,13 @@ namespace API.GraphQl.AdminDashboard
           [Service] IOrderServices service){
 
            return await service.GetOrdersBySeller(sellerId);
+        }
+
+
+        [GraphQLName("GetDashboardLayoutAsync")]
+        public async Task<ServiceResponse<List<DashboardWidgetModel>>> GetDashboardLayoutAsync([Service] IProductService dashboardService)
+        {
+            return await dashboardService.GetDashboardLayoutServiceAsync();
         }
     }
 }

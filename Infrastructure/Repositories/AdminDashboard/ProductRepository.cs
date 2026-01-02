@@ -1,3 +1,4 @@
+using Common.Response;
 using Core.Entities.AdminDashboard;
 using Core.Entities.Ecommerce;
 using Core.Interfaces.AdminDashboard;
@@ -29,7 +30,6 @@ namespace Infrastructure.Repositories.AdminDashboard
 
                 command.Parameters.Add(new SqlParameter("@UserID", SqlDbType.Int) { Value = userID });
 
-                // ExecuteReaderAsync runs the query and provides a reader for streaming rows from the database.
                 using (var reader = await command.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
@@ -241,6 +241,6 @@ namespace Infrastructure.Repositories.AdminDashboard
 
             return product;
         }
-
+      
     }
 }
