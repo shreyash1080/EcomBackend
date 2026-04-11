@@ -1,7 +1,7 @@
 # E-Commerce Platform Backend
 A highly scalable, event-driven backend for a modern e-commerce platform built with .NET. Designed with Clean Architecture principles, this system leverages GraphQL for flexible data fetching, Apache Kafka for asynchronous event processing, and implements the Transactional Outbox Pattern for reliable message delivery.
 
-🚀 Tech Stack
+#🚀 Tech Stack
 Backend Framework: .NET (C#)
 
 API Layer: GraphQL (HotChocolate)
@@ -18,7 +18,7 @@ Authentication: JWT (JSON Web Tokens)
 
 Frontend Ecosystem (Associated): React.js, Redux
 
-🏗️ Architecture & Design Patterns
+#🏗️ Architecture & Design Patterns
 This project demonstrates advanced system design concepts to ensure maintainability, scalability, and data consistency across distributed boundaries:
 
 Clean/Onion Architecture: Strict separation of concerns divided into API, Application, Core, and Infrastructure layers.
@@ -31,7 +31,7 @@ Repository Pattern: Abstracts data access logic for products, orders, and users.
 
 Real-Time Capabilities: Implemented SignalR Hubs (e.g., SellerHub) for instantaneous dashboard updates and notifications.
 
-✨ Key Features
+#✨ Key Features
 GraphQL API: Optimized querying for e-commerce clients and an Admin Dashboard, reducing over-fetching and under-fetching of data.
 
 Order Management System: Asynchronous order processing pipeline. Orders are published as events to Kafka topics, triggering downstream inventory and notification workflows.
@@ -44,7 +44,7 @@ Review & Rating System: Support for user-generated product reviews and review im
 
 Containerized Caching: Redis integration (via Docker) for high-performance retrieval of frequently accessed data, like available offers and session states.
 
-📂 Project Structure
+#📂 Project Structure
 API/: GraphQL schemas, mutations, queries, and SignalR Hubs.
 
 Application/: Business logic, AutoMapper profiles, application services, and Data Transfer Objects (DTOs).
@@ -57,7 +57,7 @@ KafkaProducer/: Kafka configuration, Avro schemas (OrderEvent, UserEvent), and t
 
 Outbox.Worker/: Background worker service responsible for polling the outbox table and publishing events to Kafka.
 
-🛠️ Getting Started
+#🛠️ Getting Started
 Prerequisites
 .NET SDK (8.0+)
 
