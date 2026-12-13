@@ -45,7 +45,7 @@ string connectionString = builder.Configuration.GetConnectionString("DefaultConn
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices();
 
-if (_kafkaConfig.UseKafka)
+if (_kafkaConfig != null && _kafkaConfig.UseKafka)
 {
     // If Kafka is ON, register the real services.
     Console.WriteLine("✅ Kafka is enabled. Registering Kafka services...");
@@ -82,7 +82,7 @@ else
 var healthChecksBuilder = builder.Services.AddHealthChecks()
     .AddSqlServer(connectionString, timeout: TimeSpan.FromSeconds(5));
 
-if (_kafkaConfig.UseKafka)
+if (_kafkaConfig != null && _kafkaConfig.UseKafka)
 {
     healthChecksBuilder.AddKafka(new ProducerConfig
     {
