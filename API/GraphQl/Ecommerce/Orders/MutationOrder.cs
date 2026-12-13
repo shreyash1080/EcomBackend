@@ -12,7 +12,7 @@ using Core.Entities.Ecommerce.Data.OrdersDb; // Import the input type
 
 namespace API.GraphQl.Ecommerce.Orders
 {
-    [ExtendObjectType(Name = "Mutation")]
+    [ExtendObjectType("Mutation")]
     public class MutationOrder
     {
 

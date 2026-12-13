@@ -1,8 +1,6 @@
 ﻿using FluentMigrator.Runner; // Provides migration runner services
 using Microsoft.Extensions.DependencyInjection; // Required for Dependency Injection
-using System;
-using System.ComponentModel;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Infrastructure.Migrations.AdminDashboard;
 using Infrastructure.Migrations.ECommerce.Orders;

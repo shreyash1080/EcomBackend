@@ -16,18 +16,16 @@ using Infrastructure.Repositories.Ecommerce.Orders;
 using Infrastructure.Repositories.Ecommerce.Reviews;
 using Infrastructure.Repositories.Ecommerce.Users;
 using Infrastructure.Service.InventoryLockService;
-using Infrastructure.Services;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RedLockNet;
 using RedLockNet.SERedis;
 using RedLockNet.SERedis.Configuration;
 using StackExchange.Redis;
-using System.Collections.Generic;
 using System.Net;
+using Microsoft.Data.SqlClient;
 
 namespace Infrastructure
 {
@@ -39,7 +37,11 @@ namespace Infrastructure
             string orderConn = configuration.GetConnectionString("OrderDbconnection")!;
             string userConn = configuration.GetConnectionString("EcomUserDbConnection")!;
             string ecomAdminConn = configuration.GetConnectionString("EcomAdminDbConnection")!;
+            var builder = new SqlConnectionStringBuilder(defaultConn);
 
+            Console.WriteLine($"SQL Server: {builder.DataSource}");
+            Console.WriteLine($"Database: {builder.InitialCatalog}");
+            Console.WriteLine($"Authentication: {builder.UserID}");
             services.AddDbContext<OrdersContext>(options => options.UseSqlServer(orderConn));
             services.AddDbContext<UsersContext>(options => options.UseSqlServer(userConn));
             services.AddDbContext<ApplicationDbContext>(options =>options.UseSqlServer(ecomAdminConn));
@@ -75,10 +77,19 @@ namespace Infrastructure
 
             services.AddSingleton<IInventoryLockService, InventoryLockService>();
 
+            var sqlBuilder = new SqlConnectionStringBuilder(defaultConn)
+            {
+                Encrypt = false,
+            };
+
+
+            Console.WriteLine($"FM Server: {sqlBuilder.DataSource}");
+            Console.WriteLine($"FM Database: {sqlBuilder.InitialCatalog}");
+            Console.WriteLine($"FM Encrypt: {sqlBuilder.Encrypt}");
+            Console.WriteLine($"FM TrustServerCertificate: {sqlBuilder.TrustServerCertificate}");
+
+            Console.WriteLine("SQL connection successful!");
             MigrationService.RunMigrations(defaultConn);
-
-
-
 
             return services;
         }

@@ -9,7 +9,7 @@ using Common.Response;
 
 namespace API.GraphQl.ECommerce
 {
-    [ExtendObjectType(Name = "Mutation")] // Link to the root Mutation type
+    [ExtendObjectType("Mutation")]// Link to the root Mutation type
     public class MutationEcom
     {
         [GraphQLName("AddEcomUsersAsync")]
